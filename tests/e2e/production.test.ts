@@ -118,11 +118,11 @@ test('both homepages show the localized upload entry and product metadata', asyn
   for (const [path, heading, action, footer] of [
     [
       '/',
-      'Tender analysis for software bidders',
+      'See the feature gaps before you bid',
       'Analyze tender',
       'All rights reserved',
     ],
-    ['/zh', '软件投标需求分析', '分析标书', '保留所有权利'],
+    ['/zh', '标书值不值得投，先看功能差距', '分析标书', '保留所有权利'],
   ]) {
     const response = await fetch(baseUrl + path);
     assert.equal(response.status, 200);
@@ -133,7 +133,14 @@ test('both homepages show the localized upload entry and product metadata', asyn
     assert.ok(html.includes(heading));
     assert.ok(html.includes(action));
     assert.ok(html.includes(footer));
-    assert.match(html, /<input[^>]+type="file"/);
+    assert.ok(html.includes('id="sample-proof"'));
+    assert.match(html, /id="retention-comparison"/);
+    assert.match(html, /data-required-days="365"/);
+    assert.match(html, /data-standard-days="90"/);
+    assert.match(html, /href="#analyze"/);
+    assert.ok(html.includes('365'));
+    assert.ok(html.includes('90'));
+    assert.equal(html.match(/<input[^>]+type="file"/g)?.length, 2);
     assert.match(html, /<meta property="og:site_name" content="EstimateCase"/);
     assert.doesNotMatch(
       html,
@@ -210,4 +217,126 @@ test('a text-based PDF preserves the source page', async () => {
   const report = await response.json();
   assert.equal(report.requirements[0].source.page, 1);
   assert.equal(report.requirements[0].catalog.id, 'SIGN-01');
+  body.set(
+    'catalog',
+    new File(
+      ['name,description\nelectronic sealing,Require electronic sealing.'],
+      'catalog.csv'
+    )
+  );
+  const comparison = await fetch(baseUrl + '/api/bid-comparison', {
+    method: 'POST',
+    body,
+  });
+  assert.equal(comparison.status, 200);
+  const result = await comparison.json();
+  assert.equal(result.requirements[0].status, 'match');
+  assert.equal(result.requirements[0].source.page, 1);
+  assert.equal(result.requirements[0].candidates[0].row, 2);
+});
+
+test('comparison uses the uploaded catalog and records evidence for all four outcomes', async () => {
+  const body = new FormData();
+  body.set(
+    'file',
+    new File(
+      [
+        [
+          '投标截止时间：12月1日。',
+          '系统应支持单点登录。',
+          '系统应支持审计日志导出，且保留至少365天。',
+          '系统应支持离线签章。',
+          '系统应按需对接第三方系统。',
+        ].join('\n'),
+      ],
+      '招标技术要求.txt'
+    )
+  );
+  body.set(
+    'catalog',
+    new File(
+      [
+        [
+          '\uFEFF功能编号,功能名称,功能描述',
+          'A1,单点登录,支持单点登录。',
+          'A2,审计日志导出,"支持审计日志导出，保留90天。\n可按用户筛选。"',
+        ].join('\r\n'),
+      ],
+      '自有产品功能.csv'
+    )
+  );
+  const response = await fetch(baseUrl + '/api/bid-comparison', {
+    method: 'POST',
+    body,
+  });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  const report = await response.json();
+  assert.equal(report.catalogFile, '自有产品功能.csv');
+  assert.deepEqual(
+    report.requirements.map(({ status }: { status: string }) => status),
+    ['match', 'gap', 'missing', 'review']
+  );
+  assert.deepEqual(report.requirements[0].source, {
+    file: '招标技术要求.txt',
+    page: null,
+    line: 2,
+    excerpt: '系统应支持单点登录。',
+  });
+  assert.deepEqual(report.requirements[1].candidates[0], {
+    id: 'A2',
+    row: 3,
+    name: '审计日志导出',
+    description: '支持审计日志导出，保留90天。\n可按用户筛选。',
+  });
+  assert.deepEqual(report.requirements[2].candidates, []);
+  assert.deepEqual(report.requirements[3].candidates, []);
+});
+
+test('comparison rejects a missing catalog and a catalog without required columns', async () => {
+  const body = new FormData();
+  body.set('file', new File(['系统应支持单点登录。'], 'tender.txt'));
+  const endpoint = baseUrl + '/api/bid-comparison';
+  const missing = await fetch(endpoint, { method: 'POST', body });
+  assert.equal(missing.status, 400);
+  assert.deepEqual(await missing.json(), { error: 'missingCatalog' });
+  body.set('catalog', new File(['name,price\nSSO,100'], 'features.csv'));
+  const invalid = await fetch(endpoint, { method: 'POST', body });
+  assert.equal(invalid.status, 422);
+  assert.deepEqual(await invalid.json(), { error: 'invalidCatalog' });
+});
+
+test('comparison retains competing evidence and never treats negative support as a match', async () => {
+  const body = new FormData();
+  body.set(
+    'file',
+    new File(['必须支持批量导出。\n系统应支持 SAML 登录。'], 'tender.txt')
+  );
+  body.set(
+    'catalog',
+    new File(
+      [
+        [
+          'name,description',
+          '批量导出,支持批量导出。',
+          '批量导出,仅支持单条导出。',
+          'SAML 登录,不支持 SAML 登录。',
+        ].join('\n'),
+      ],
+      'features.csv'
+    )
+  );
+  const result = await fetch(baseUrl + '/api/bid-comparison', {
+    method: 'POST',
+    body,
+  });
+  assert.equal(result.status, 200);
+  const report = await result.json();
+  assert.equal(report.requirements[0].status, 'review');
+  assert.equal(report.requirements[0].candidates.length, 2);
+  assert.equal(report.requirements[1].status, 'missing');
+  assert.equal(
+    report.requirements[1].candidates[0].description,
+    '不支持 SAML 登录。'
+  );
 });

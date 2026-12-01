@@ -1,7 +1,7 @@
 {
   "name": "estimatecase",
   "description": "Software tender analysis, feature comparison, and implementation cost estimates.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "packageManager": "pnpm@10.24.0",
   "author": "ShipAny.ai",
@@ -94,6 +94,7 @@
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
     "creem": "^0.3.37",
+    "csv-parse": "6.1.0",
     "dotenv": "^17.2.0",
     "drizzle-orm": "^0.44.2",
     "embla-carousel-auto-scroll": "^8.6.0",

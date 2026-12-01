@@ -1,66 +1,96 @@
 {
   "hero": {
-    "title": "Tender analysis for software bidders",
-    "description": "Upload a tender to review its requirements, find potential matches in a sample software catalog, and estimate labor from historical hours.",
-    "workflow": "View the review workflow"
+    "title": "See the feature gaps before you bid",
+    "description": "Compare the tender against your standard software. Find what you cover, what needs work, and what your sales and engineering teams need to agree on before you commit.",
+    "action": "Compare my tender"
   },
   "upload": {
-    "title": "Upload a tender document",
-    "subtitle": "Try the university e-seal catalog with your file or the sample tender.",
-    "file": "Tender document",
-    "choose": "Choose a file",
-    "formats": "Drop a text-based PDF or UTF-8 TXT here. Up to 4 MB.",
+    "title": "Compare tender requirements",
+    "subtitle": "Add both documents or try the university e-seal example.",
+    "choose": "Choose file",
     "submit": "Analyze tender",
-    "loading": "Analyzing tender…",
-    "sample": "Use sample tender",
-    "sampleName": "University e-seal sample tender",
-    "results": "Preliminary analysis",
-    "estimate": "Sample labor estimate: {min}–{max}",
-    "estimateBasis": "{min}–{max} sample hours × {rate}/hour. Unmatched items are excluded.",
-    "pageLine": "Tender · page {page}, extracted line {line}",
-    "line": "Tender · line {line}",
-    "candidate": "Sample catalog candidate · {id} {name}",
-    "pending": "Needs review · No sample catalog candidate",
-    "catalog": {
-      "SIGN-01": "Electronic sealing and batch sealing",
-      "SIGN-02": "Signature verification",
-      "SIGN-03": "Campus single sign-on",
-      "SIGN-04": "Seal audit and log export"
+    "loading": "Comparing documents…",
+    "sample": "Run sample comparison",
+    "sampleTender": "University e-seal tender.txt",
+    "sampleCatalog": "University e-seal features.csv",
+    "fields": {
+      "tender": {
+        "label": "Tender document",
+        "help": "Text PDF or UTF-8 TXT · Up to 4 MB"
+      },
+      "catalog": {
+        "label": "Standard feature catalog",
+        "help": "UTF-8 CSV · name and description required · Up to 256 KB"
+      }
     },
-    "errors": {
-      "missing": "Choose a non-empty tender document.",
-      "unsupported": "Choose a PDF or UTF-8 TXT file.",
-      "size": "The file exceeds 4 MB. Split it and upload a smaller file.",
-      "unreadable": "No text could be read. Use a text-based PDF or UTF-8 TXT.",
-      "limit": "The document exceeds the analysis limit. Try a shorter section of up to 30 pages.",
-      "network": "Analysis could not finish. Please try again."
-    }
-  },
-  "workflow": {
-    "title": "Tender review workflow",
-    "description": "The prototype uses keyword matching and simulated hours. The full review will classify requirements in four categories after checking scope and sources.",
+    "results": "Core requirements comparison",
+    "reviewNote": "This is a text-based first pass. Check both sources before using the results in a bid.",
+    "filter": "Filter by classification",
+    "all": "All · {count}",
+    "emptyFilter": "No requirements in this category.",
     "statuses": {
       "match": "Match",
       "gap": "Similar with gaps",
       "missing": "No match",
       "review": "Needs confirmation"
     },
-    "extract": {
-      "title": "Tender requirements",
-      "description": "Review extracted text with page or line references and confirm which items are core requirements."
+    "reasons": {
+      "sameText": "The catalog explicitly covers the same wording.",
+      "scopeDiff": "Related functionality was found. The described scope differs.",
+      "catalogDenies": "The catalog explicitly states that this is unsupported.",
+      "noEntry": "No corresponding entry was found in the uploaded catalog.",
+      "unclear": "The tender leaves the requirement open.",
+      "multiple": "Several catalog entries are relevant. Confirm which applies."
     },
-    "compare": {
-      "title": "Feature evidence",
-      "description": "Check each candidate against the sample catalog identifier. The full workflow will cite the bidder’s feature description alongside the tender clause."
-    },
-    "estimate": {
-      "title": "Additional cost",
-      "description": "The prototype estimates sample labor. The full workflow will break down labor, development and testing for gaps and missing features."
+    "tenderEvidence": "Tender excerpt",
+    "catalogEvidence": "Bidder’s catalog excerpt",
+    "pageLine": "{file} · page {page}, extracted line {line}",
+    "line": "{file} · line {line}",
+    "catalogRow": "{file} · CSV row {row}",
+    "noEvidence": "{file} · No corresponding excerpt to cite.",
+    "errors": {
+      "missing": "Choose a non-empty tender document.",
+      "unsupported": "Choose a text PDF or UTF-8 TXT file.",
+      "size": "The upload is too large. Split the tender or use a smaller file.",
+      "unreadable": "No tender text could be read. Use a text PDF or UTF-8 TXT.",
+      "limit": "Try a shorter tender section, up to 30 pages or 150 requirements.",
+      "missingCatalog": "Choose a non-empty standard feature catalog.",
+      "unsupportedCatalog": "Export the standard feature catalog as UTF-8 CSV.",
+      "catalogSize": "The standard feature catalog exceeds 256 KB.",
+      "invalidCatalog": "Use a UTF-8 CSV with name and description columns and 1–300 complete feature rows.",
+      "emptyRequirements": "No explicit requirements found. Try uploading the technical requirements section.",
+      "network": "Comparison could not finish. Please try again."
     }
   },
-  "roadmap": {
-    "title": "Bid-team notifications and monthly trends",
-    "description": "Planned: share reviewed results with bidders and summarize recurring requests and gaps in the past month to inform the standard product roadmap.",
-    "action": "Return to tender upload"
+  "workflow": {
+    "title": "A review your bid team can agree on",
+    "description": "Spend the review on requirements that could change the bid decision or delivery scope.",
+    "extract": {
+      "title": "Check coverage early",
+      "description": "Review core requirements in one place and distinguish covered features from gaps and open questions."
+    },
+    "compare": {
+      "title": "Resolve questions from the source",
+      "description": "Reference the tender page or line and the catalog row side by side when a requirement is disputed."
+    },
+    "estimate": {
+      "title": "Identify work for engineering",
+      "description": "Filter partial matches and gaps so product and engineering can scope the changes that matter."
+    }
+  },
+  "proof": {
+    "title": "Sample comparison · University e-seal",
+    "retention": "Sample audit log retention comparison",
+    "required": "Tender requires",
+    "standard": "Catalog supports",
+    "days": "{count} days"
+  },
+  "trial": {
+    "title": "Check fit against a real tender",
+    "description": "Upload the tender and your standard feature catalog to review coverage, gaps, and open questions. You can also run the sample with one click."
+  },
+  "teams": {
+    "title": "For software bid and presales teams",
+    "description": "Use one standard catalog to review tenders across accounts. Give sales, product, and engineering the source evidence behind the scope they are asked to commit to."
   }
 }

@@ -1,11 +1,18 @@
 import {
-  ArrowUpRight,
+  ArrowRight,
   ClipboardList,
+  FileText,
   GitCompareArrows,
   ListChecks,
 } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
+import {
+  comparisonStatuses,
+  getComparisonSample,
+  sampleRetention,
+} from '@/shared/lib/bid-comparison';
+import { compareTender, readCatalog } from '@/shared/lib/bid-comparison-server';
 import { BidUpload } from '@/themes/default/blocks/bid-upload';
 
 export const revalidate = 3600;
@@ -15,7 +22,13 @@ const steps = [
   { id: 'compare', Icon: GitCompareArrows },
   { id: 'estimate', Icon: ListChecks },
 ] as const;
-const statuses = ['match', 'gap', 'missing', 'review'] as const;
+
+const statusDots = {
+  match: 'bg-[#3b765f]',
+  gap: 'bg-[#a56a28]',
+  missing: 'bg-[#a45a52]',
+  review: 'bg-[#68736c]',
+};
 
 export default async function LandingPage({
   params,
@@ -24,48 +37,204 @@ export default async function LandingPage({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-
   const t = await getTranslations('pages.index');
+  const title = t('hero.title');
+  const sample = getComparisonSample(locale);
+  const sampleReport = compareTender(
+    { file: t('upload.sampleTender'), pages: [sample.tender], isPdf: false },
+    await readCatalog(new File([sample.catalog], t('upload.sampleCatalog')))
+  );
+  const gap = sampleReport.requirements.find((item) => item.status === 'gap');
+  const gapFeature = gap?.candidates[0];
 
   return (
-    <main className="font-[system-ui,sans-serif] text-slate-950 dark:text-white">
+    <main className="bg-[#f7f6f0] text-[#172820] dark:bg-[#101a16] dark:text-[#f0f3ea]">
       <section
-        id="analyze"
         aria-labelledby="home-title"
-        className="scroll-mt-16 border-b border-teal-900/10 bg-[#edf5f1] pt-24 pb-14 lg:pt-32 dark:border-teal-100/10 dark:bg-[#102420]"
+        className="bg-[#0c1914] bg-[radial-gradient(ellipse_at_82%_24%,#284638_0%,#162c22_30%,#0c1914_67%)] text-[#f5f5eb]"
       >
-        <div className="container grid min-h-[min(37rem,70vh)] items-center gap-9 lg:grid-cols-[1fr_0.95fr] lg:gap-16">
+        <div className="container grid min-h-[min(48rem,94svh)] items-center gap-12 pt-28 pb-16 lg:min-h-svh lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:pt-28">
           <div
             data-enter
             className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-500"
           >
             <h1
               id="home-title"
-              className="max-w-[17ch] text-[clamp(2.65rem,5.1vw,5rem)] leading-[1.09] font-semibold tracking-[-0.04em] text-balance"
+              aria-label={title}
+              className={
+                locale === 'zh'
+                  ? 'text-[clamp(2rem,4.6vw,4rem)] leading-[1.12] font-semibold tracking-[-0.035em]'
+                  : 'max-w-[16ch] text-[clamp(2.7rem,5.3vw,5rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance'
+              }
             >
-              {t('hero.title')}
+              {locale === 'zh'
+                ? title.split(/(?<=，)/u).map((line, index) => (
+                    <span
+                      key={line}
+                      className={index === 0 ? 'block' : 'block text-[#b5d9a9]'}
+                    >
+                      {line}
+                    </span>
+                  ))
+                : title}
             </h1>
-            <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-slate-700 sm:text-lg dark:text-slate-200">
+            <p className="mt-6 max-w-[44ch] text-base leading-relaxed text-[#c4d2c7] sm:text-lg">
               {t('hero.description')}
             </p>
             <a
-              href="#workflow"
-              className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-teal-900 underline-offset-4 hover:underline dark:text-teal-200"
+              href="#analyze"
+              className="mt-8 inline-flex min-h-13 items-center justify-center gap-4 rounded-md bg-[#ddedce] px-6 text-sm font-semibold text-[#14251b] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ddedce] active:translate-y-px max-sm:w-full"
             >
-              {t('hero.workflow')}
-              <ArrowUpRight aria-hidden="true" className="size-4" />
+              {t('hero.action')}
+              <ArrowRight aria-hidden="true" className="size-4" />
             </a>
           </div>
-          <BidUpload />
+
+          {gap && gapFeature && (
+            <section
+              id="sample-proof"
+              aria-labelledby="sample-proof-title"
+              className="min-w-0 overflow-hidden rounded-2xl bg-[#fcfbf5] text-[#182920] shadow-[0_38px_80px_-26px_#030b06e6] selection:bg-[#dbe9c9]"
+            >
+              <div className="flex items-center gap-3 border-b border-[#dfe3d5] px-5 py-4 sm:px-7 sm:py-5">
+                <FileText
+                  aria-hidden="true"
+                  className="size-5 shrink-0 text-[#35634b]"
+                />
+                <h2
+                  id="sample-proof-title"
+                  className="text-base font-semibold sm:text-lg"
+                >
+                  {t('proof.title')}
+                </h2>
+              </div>
+              <dl className="grid grid-cols-2 gap-px bg-[#dfe3d5] pb-px sm:grid-cols-4">
+                {comparisonStatuses.map((status) => (
+                  <div
+                    key={status}
+                    className="flex flex-col-reverse gap-1.5 bg-[#eff2e7] px-4 py-3 sm:px-5"
+                  >
+                    <dt className="flex items-center gap-1.5 text-xs leading-snug text-[#46544a]">
+                      <span
+                        aria-hidden="true"
+                        className={`size-1.5 shrink-0 rounded-full ${statusDots[status]}`}
+                      />
+                      {t(`upload.statuses.${status}`)}
+                    </dt>
+                    <dd className="text-xl font-semibold tabular-nums">
+                      {
+                        sampleReport.requirements.filter(
+                          (item) => item.status === status
+                        ).length
+                      }
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="px-5 py-5 sm:px-7 sm:py-6">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-xl font-semibold tracking-tight">
+                    {gapFeature.name}
+                  </h3>
+                  <span className="rounded bg-[#f1e5c9] px-2 py-1 text-xs font-semibold text-[#674419]">
+                    {t('upload.statuses.gap')}
+                  </span>
+                </div>
+                <figure
+                  id="retention-comparison"
+                  data-required-days={sampleRetention.required}
+                  data-standard-days={sampleRetention.standard}
+                  className="mt-5 space-y-2.5"
+                >
+                  <figcaption className="sr-only">
+                    {t('proof.retention')}
+                  </figcaption>
+                  {(['required', 'standard'] as const).map((side) => (
+                    <div
+                      key={side}
+                      className="grid grid-cols-[minmax(0,7.5rem)_1fr_auto] items-center gap-3 text-xs sm:gap-4"
+                    >
+                      <span className="text-[#46544a]">
+                        {t(`proof.${side}`)}
+                      </span>
+                      <span
+                        aria-hidden="true"
+                        className="h-2 overflow-hidden rounded-full bg-[#e6e9df]"
+                      >
+                        <span
+                          className={`motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 block h-full origin-left rounded-full duration-700 ${side === 'required' ? 'bg-[#35634b]' : 'bg-[#a56a28]'}`}
+                          style={{
+                            width: `${(sampleRetention[side] / sampleRetention.required) * 100}%`,
+                          }}
+                        />
+                      </span>
+                      <span className="font-semibold tabular-nums">
+                        {t('proof.days', { count: sampleRetention[side] })}
+                      </span>
+                    </div>
+                  ))}
+                </figure>
+                <div className="mt-5 grid gap-4 border-t border-[#dfe3d5] pt-4 text-sm sm:grid-cols-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#46544a]">
+                      {t('upload.tenderEvidence')}
+                    </p>
+                    <p className="mt-1 leading-relaxed">{gap.source.excerpt}</p>
+                    <p className="mt-1 text-xs wrap-anywhere text-[#526354]">
+                      {t('upload.line', {
+                        file: gap.source.file,
+                        line: gap.source.line,
+                      })}
+                    </p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-semibold text-[#46544a]">
+                      {t('upload.catalogEvidence')}
+                    </p>
+                    <p className="mt-1 leading-relaxed">
+                      {gapFeature.description}
+                    </p>
+                    <p className="mt-1 text-xs wrap-anywhere text-[#526354]">
+                      {t('upload.catalogRow', {
+                        file: sampleReport.catalogFile,
+                        row: gapFeature.row,
+                      })}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          )}
         </div>
+
+        <section
+          id="analyze"
+          aria-labelledby="analyze-title"
+          className="scroll-mt-20 border-b border-[#dedfd3] bg-[#ecefe3] py-16 text-[#172820] lg:py-24 dark:border-[#32453a] dark:bg-[#1a2a20] dark:text-[#f0f3ea]"
+        >
+          <div className="container grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+            <div>
+              <h2
+                id="analyze-title"
+                className="max-w-[20ch] text-3xl leading-tight font-semibold tracking-tight text-balance lg:text-5xl"
+              >
+                {t('trial.title')}
+              </h2>
+              <p className="mt-4 max-w-md leading-relaxed text-slate-700 dark:text-slate-200">
+                {t('trial.description')}
+              </p>
+            </div>
+            <BidUpload />
+          </div>
+        </section>
       </section>
 
       <section
         id="workflow"
         aria-labelledby="workflow-title"
-        className="container scroll-mt-20 py-16 lg:py-24"
+        className="container scroll-mt-20 py-20 lg:py-28"
       >
-        <div className="grid gap-9 lg:grid-cols-[0.86fr_1fr] lg:gap-20">
+        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
           <div>
             <h2
               id="workflow-title"
@@ -76,20 +245,10 @@ export default async function LandingPage({
             <p className="mt-4 max-w-md leading-relaxed text-slate-700 dark:text-slate-300">
               {t('workflow.description')}
             </p>
-            <ul className="mt-6 flex flex-wrap gap-2">
-              {statuses.map((status) => (
-                <li
-                  key={status}
-                  className="rounded-full bg-teal-50 px-3 py-1 text-sm text-teal-900 dark:bg-teal-950 dark:text-teal-100"
-                >
-                  {t(`workflow.statuses.${status}`)}
-                </li>
-              ))}
-            </ul>
           </div>
-          <ol className="divide-y divide-slate-200 border-y border-slate-200 dark:divide-slate-700 dark:border-slate-700">
+          <ol className="divide-y divide-[#dedfd3] border-y border-[#dedfd3] dark:divide-[#32453a] dark:border-[#32453a]">
             {steps.map(({ id, Icon }) => (
-              <li key={id} className="flex gap-4 py-5">
+              <li key={id} className="flex gap-4 py-6">
                 <Icon
                   aria-hidden="true"
                   className="mt-1 size-5 shrink-0 text-teal-700 dark:text-teal-300"
@@ -108,26 +267,26 @@ export default async function LandingPage({
 
       <section
         id="roadmap"
-        aria-labelledby="roadmap-title"
-        className="scroll-mt-20 border-y border-teal-900/10 bg-[#edf5f1] py-14 lg:py-20 dark:border-teal-100/10 dark:bg-[#102420]"
+        aria-labelledby="teams-title"
+        className="scroll-mt-20 bg-[#162b21] py-16 text-[#f3f7ee] lg:py-24"
       >
-        <div className="container grid gap-5 lg:grid-cols-[0.86fr_1fr] lg:gap-20">
+        <div className="container grid gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
           <h2
-            id="roadmap-title"
-            className="text-3xl font-semibold tracking-tight lg:text-4xl"
+            id="teams-title"
+            className="text-3xl font-semibold tracking-tight text-balance lg:text-4xl"
           >
-            {t('roadmap.title')}
+            {t('teams.title')}
           </h2>
           <div>
-            <p className="leading-relaxed text-slate-700 dark:text-slate-200">
-              {t('roadmap.description')}
+            <p className="leading-relaxed text-[#c4d2c7]">
+              {t('teams.description')}
             </p>
             <a
               href="#analyze"
-              className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-teal-900 underline-offset-4 hover:underline dark:text-teal-100"
+              className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#ddedce] underline-offset-4 hover:underline"
             >
-              {t('roadmap.action')}
-              <ArrowUpRight aria-hidden="true" className="size-4" />
+              {t('hero.action')}
+              <ArrowRight aria-hidden="true" className="size-4" />
             </a>
           </div>
         </div>

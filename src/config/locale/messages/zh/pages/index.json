@@ -1,66 +1,96 @@
 {
   "hero": {
-    "title": "软件投标需求分析",
-    "description": "上传招标文件，查看需求原文、样例软件功能的候选匹配，以及基于历史工时的人工成本区间。",
-    "workflow": "查看分析流程"
+    "title": "标书值不值得投，先看功能差距",
+    "description": "把标书要求和标准软件功能逐条对齐。投标前找出缺项、复核原文，让售前和研发先就交付范围达成一致。",
+    "action": "比对我的标书"
   },
   "upload": {
-    "title": "上传招投标文件",
-    "subtitle": "使用自己的文件或高校电子签章样例试算。",
-    "file": "标书文件",
+    "title": "比对招标需求",
+    "subtitle": "上传两份文件，或使用高校电子签章样例。",
     "choose": "选择文件",
-    "formats": "可拖入文字版 PDF 或 UTF-8 TXT，最大 4 MB。",
     "submit": "分析标书",
-    "loading": "正在分析标书…",
-    "sample": "使用样例标书",
-    "sampleName": "高校电子签章样例标书",
-    "results": "初步分析",
-    "estimate": "样例人工成本区间：{min}–{max}",
-    "estimateBasis": "{min}–{max} 样例人时 × {rate}/小时。待确认项未计入。",
-    "pageLine": "标书原文 · 第 {page} 页，提取行 {line}",
-    "line": "标书原文 · 第 {line} 行",
-    "candidate": "样例功能库候选 · {id} {name}",
-    "pending": "待确认 · 样例功能库暂无匹配候选",
-    "catalog": {
-      "SIGN-01": "电子签章与批量盖章",
-      "SIGN-02": "签章验签",
-      "SIGN-03": "校内统一身份认证",
-      "SIGN-04": "签章审计与日志导出"
+    "loading": "正在比对文件…",
+    "sample": "运行样例比对",
+    "sampleTender": "高校电子签章招标需求.txt",
+    "sampleCatalog": "高校电子签章标准功能.csv",
+    "fields": {
+      "tender": {
+        "label": "招标文件",
+        "help": "文字版 PDF 或 UTF-8 TXT · 最大 4 MB"
+      },
+      "catalog": {
+        "label": "标准软件功能表",
+        "help": "UTF-8 CSV · 须有功能名称、功能描述 · 最大 256 KB"
+      }
     },
-    "errors": {
-      "missing": "请选择非空的标书文件。",
-      "unsupported": "请选择 PDF 或 UTF-8 TXT 文件。",
-      "size": "文件超过 4 MB，请拆分后重新上传。",
-      "unreadable": "无法读取有效文字，请上传文字版 PDF 或 UTF-8 TXT。",
-      "limit": "文档超过分析上限，请拆分后上传。每份 PDF 最多 30 页。",
-      "network": "本次分析未完成，请重试。"
-    }
-  },
-  "workflow": {
-    "title": "招标需求评审流程",
-    "description": "当前原型使用关键词和模拟工时。正式评审将结合双方来源和实施范围，把需求归到四类。",
+    "results": "核心需求比对结果",
+    "reviewNote": "这是基于原文的规则初判。用于投标前，请核对双方出处和适用范围。",
+    "filter": "按比对结果筛选",
+    "all": "全部 · {count}",
+    "emptyFilter": "此分类暂无需求。",
     "statuses": {
       "match": "一致",
       "gap": "相似但有差距",
       "missing": "不一致",
       "review": "待确认"
     },
-    "extract": {
-      "title": "招标核心需求",
-      "description": "查看带页码或行号的招标原文，复核哪些条款属于核心功能需求。"
+    "reasons": {
+      "sameText": "功能描述有明确的同文依据。",
+      "scopeDiff": "找到相关功能，但描述的范围或条件不同。",
+      "catalogDenies": "功能表明确标注当前不支持。",
+      "noEntry": "上传的功能表中未找到对应条目。",
+      "unclear": "招标条款留有未明确的要求。",
+      "multiple": "有多条相关功能，请确认适用条目。"
     },
-    "compare": {
-      "title": "双方功能出处",
-      "description": "当前候选结果附样例功能编号。正式流程将并列显示招标条款与投标方功能描述出处。"
-    },
-    "estimate": {
-      "title": "补齐差距的成本",
-      "description": "当前试算样例人工成本。正式流程将按相似但有差距和不一致项，拆分人力、开发与测试成本。"
+    "tenderEvidence": "招标方原文",
+    "catalogEvidence": "投标方功能原文",
+    "pageLine": "{file} · 第 {page} 页，提取第 {line} 行",
+    "line": "{file} · 第 {line} 行",
+    "catalogRow": "{file} · CSV 第 {row} 行",
+    "noEvidence": "{file} · 暂无可引用的对应原文。",
+    "errors": {
+      "missing": "请选择非空的招标文件。",
+      "unsupported": "请选择文字版 PDF 或 UTF-8 TXT 文件。",
+      "size": "上传内容过大，请拆分招标文件后重试。",
+      "unreadable": "无法读取有效文字，请上传文字版 PDF 或 UTF-8 TXT。",
+      "limit": "请拆分后上传，每次最多分析 30 页或 150 条需求。",
+      "missingCatalog": "请选择非空的标准软件功能表。",
+      "unsupportedCatalog": "请将标准软件功能表导出为 UTF-8 CSV。",
+      "catalogSize": "标准软件功能表超过 256 KB。",
+      "invalidCatalog": "请上传含「功能名称」「功能描述」两列的 UTF-8 CSV，填写 1–300 条完整记录。",
+      "emptyRequirements": "未识别到明确要求，请尝试上传招标文件的技术要求章节。",
+      "network": "本次比对未完成，请重试。"
     }
   },
-  "roadmap": {
-    "title": "投标通知与月度需求汇总",
-    "description": "规划中：向投标方发送经复核的结果，汇总近一个月的共性需求和标准软件缺口，为产品迭代提供依据。",
-    "action": "返回标书上传"
+  "workflow": {
+    "title": "让投标评审更快达成共识",
+    "description": "把时间留给可能改变投标决策的条款、缺项和范围争议。",
+    "extract": {
+      "title": "先判断覆盖范围",
+      "description": "把核心需求集中展示，区分已经覆盖、存在差距和仍待确认的事项。"
+    },
+    "compare": {
+      "title": "围绕双方原文评审",
+      "description": "标书页码或行号与功能表行号并排呈现。遇到争议，可以直接回到原文核对。"
+    },
+    "estimate": {
+      "title": "聚焦需要补齐的交付项",
+      "description": "筛出相似但有差距和不一致项，交给产品与研发评估改造工作量。"
+    }
+  },
+  "proof": {
+    "title": "高校电子签章｜比对样例",
+    "retention": "样例审计日志保留时间对比",
+    "required": "招标要求",
+    "standard": "标准功能",
+    "days": "{count} 天"
+  },
+  "trial": {
+    "title": "用一份真实标书验证产品适配度",
+    "description": "上传招标文件和标准软件功能表，查看覆盖、差距和待确认事项。手头没有文件时，可以直接运行样例。"
+  },
+  "teams": {
+    "title": "适用软件投标与售前团队",
+    "description": "适合已有标准产品、需要反复评估不同招标项目的团队。用同一份标准功能表逐份核对标书，给投标决策、交付评估和客户沟通一份可复查的底稿。"
   }
 }

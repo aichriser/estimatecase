@@ -1,71 +1,104 @@
 'use client';
 
-import { useRef, useState, type DragEvent, type FormEvent } from 'react';
-import { ArrowRight, FileText, LoaderCircle, Upload } from 'lucide-react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { ArrowRight, FileText, LoaderCircle, Table2 } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
+import { maxBidBytes } from '@/shared/lib/bid-analysis';
 import {
-  maxBidBytes,
-  sampleBid,
-  sampleHourlyRate,
-  type BidError,
-  type BidReport,
-} from '@/shared/lib/bid-analysis';
+  comparisonErrors,
+  comparisonStatuses,
+  getComparisonSample,
+  maxCatalogBytes,
+  type ComparisonError,
+  type ComparisonItem,
+  type ComparisonReport,
+} from '@/shared/lib/bid-comparison';
+
+const statusColors: Record<ComparisonItem['status'], string> = {
+  match: 'bg-teal-100 text-teal-950 dark:bg-teal-950 dark:text-teal-200',
+  gap: 'bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-200',
+  missing: 'bg-red-100 text-red-950 dark:bg-red-950 dark:text-red-200',
+  review: 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-200',
+};
+
+type FileSlot = 'tender' | 'catalog';
+type SelectedFiles = Partial<Record<FileSlot, File>>;
 
 export function BidUpload() {
   const t = useTranslations('pages.index.upload');
-  const format = useFormatter();
-  const input = useRef<HTMLInputElement>(null);
-  const [file, setFile] = useState<File>();
-  const [report, setReport] = useState<BidReport>();
-  const [error, setError] = useState<BidError | 'network'>();
+  const locale = useLocale();
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [files, setFiles] = useState<SelectedFiles>({});
+  const [report, setReport] = useState<ComparisonReport>();
+  const [error, setError] = useState<ComparisonError | 'network'>();
   const [loading, setLoading] = useState(false);
-  const [isSample, setIsSample] = useState(false);
-  const [dragging, setDragging] = useState(false);
+  const [filter, setFilter] = useState<ComparisonItem['status']>();
 
-  function selectFile(next?: File, sample = false) {
+  useEffect(() => {
+    if (report) heading.current?.focus();
+  }, [report]);
+
+  function selectFile(slot: FileSlot, file: File) {
     setReport(undefined);
-    setError(undefined);
-    setIsSample(sample);
-    if (next && !/\.(pdf|txt)$/i.test(next.name)) {
-      setFile(undefined);
-      setError('unsupported');
-    } else if (next && (next.size > maxBidBytes || !next.size)) {
-      setFile(undefined);
-      setError(next.size ? 'size' : 'missing');
-    } else {
-      setFile(next);
-    }
+    const validFormat = (slot === 'tender' ? /\.(pdf|txt)$/i : /\.csv$/i).test(
+      file.name
+    );
+    const limit = slot === 'tender' ? maxBidBytes : maxCatalogBytes;
+    let validation: ComparisonError | undefined;
+    if (!validFormat)
+      validation = slot === 'tender' ? 'unsupported' : 'unsupportedCatalog';
+    else if (!file.size)
+      validation = slot === 'tender' ? 'missing' : 'missingCatalog';
+    else if (file.size > limit)
+      validation = slot === 'tender' ? 'size' : 'catalogSize';
+    setError(validation);
+    setFiles((current) => ({
+      ...current,
+      [slot]: validation ? undefined : file,
+    }));
   }
 
-  function onDrop(event: DragEvent) {
-    event.preventDefault();
-    setDragging(false);
-    if (!loading) selectFile(event.dataTransfer.files[0]);
+  function useSample() {
+    const sample = getComparisonSample(locale);
+    const selections = {
+      tender: new File([sample.tender], t('sampleTender'), {
+        type: 'text/plain',
+      }),
+      catalog: new File([sample.catalog], t('sampleCatalog'), {
+        type: 'text/csv',
+      }),
+    };
+    setFiles(selections);
+    void compare(selections.tender, selections.catalog);
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!file || loading) return;
+    if (!files.tender || !files.catalog || loading) return;
+    void compare(files.tender, files.catalog);
+  }
 
+  async function compare(tender: File, catalog: File) {
     setReport(undefined);
     setError(undefined);
+    setFilter(undefined);
     setLoading(true);
     const body = new FormData();
-    body.set('file', file);
+    body.set('file', tender);
+    body.set('catalog', catalog);
     try {
-      const response = await fetch('/api/bid-analysis', {
+      const response = await fetch('/api/bid-comparison', {
         method: 'POST',
         body,
         signal: AbortSignal.timeout(25_000),
       });
       const payload = await response.json();
-      if (!response.ok) {
-        const known = ['missing', 'unsupported', 'size', 'unreadable', 'limit'];
-        setError(known.includes(payload.error) ? payload.error : 'network');
-      } else {
-        setReport(payload);
-      }
+      if (response.ok) setReport(payload);
+      else
+        setError(
+          comparisonErrors.includes(payload.error) ? payload.error : 'network'
+        );
     } catch {
       setError('network');
     } finally {
@@ -73,168 +106,221 @@ export function BidUpload() {
     }
   }
 
-  const currency = (hours: number) =>
-    format.number(hours * sampleHourlyRate, {
-      style: 'currency',
-      currency: 'CNY',
-      maximumFractionDigits: 0,
-    });
-
   return (
-    <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 text-slate-950 sm:p-7 dark:border-slate-700 dark:bg-slate-900 dark:text-white">
-      <form aria-busy={loading} onSubmit={submit} className="space-y-5">
-        <div className="flex items-start gap-3">
-          <FileText
-            aria-hidden="true"
-            className="mt-1 size-5 shrink-0 text-teal-700 dark:text-teal-300"
-          />
+    <>
+      <div className="min-w-0 rounded-2xl border border-[#d9dece] bg-[#fcfbf5] p-5 text-[#182920] sm:p-7 dark:border-[#3b5042] dark:bg-[#142219] dark:text-[#f3f7ee]">
+        <form aria-busy={loading} onSubmit={submit} className="space-y-5">
           <div>
             <h2 className="text-xl font-semibold">{t('title')}</h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
               {t('subtitle')}
             </p>
           </div>
-        </div>
-        <div
-          onDragOver={(event) => {
-            event.preventDefault();
-            if (!loading) setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={onDrop}
-          data-dragging={dragging}
-          className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 transition-colors data-[dragging=true]:border-teal-700 data-[dragging=true]:bg-teal-50 dark:border-slate-600 dark:bg-slate-800/50 dark:data-[dragging=true]:bg-teal-950"
-        >
-          <label
-            htmlFor="bid-file"
-            className="mb-2 flex items-center gap-2 text-sm font-medium"
-          >
-            <Upload aria-hidden="true" className="size-4" />
-            {t('file')}
-          </label>
-          <input
-            ref={input}
-            id="bid-file"
-            type="file"
-            accept=".pdf,.txt"
-            aria-describedby="bid-file-help"
-            disabled={loading}
-            onChange={(event) => {
-              selectFile(event.target.files?.[0]);
-              event.target.value = '';
-            }}
-            className="sr-only"
-            tabIndex={-1}
-          />
-          <button
-            type="button"
-            onClick={() => input.current?.click()}
-            disabled={loading}
-            className="min-h-11 cursor-pointer rounded-md border border-slate-300 bg-white px-3 text-sm font-medium hover:border-teal-700 disabled:opacity-50 dark:border-slate-600 dark:bg-slate-900"
-          >
-            {t('choose')}
-          </button>
-          <p
-            id="bid-file-help"
-            className="mt-2 text-sm text-slate-600 dark:text-slate-300"
-          >
-            {t('formats')}
-          </p>
-          {file && (
-            <p
-              className="mt-2 text-sm font-medium break-all"
-              aria-live="polite"
-            >
-              {isSample ? t('sampleName') : file.name}
+          <div className="grid gap-3 sm:grid-cols-2">
+            {(['tender', 'catalog'] as const).map((slot) => {
+              const Icon = slot === 'tender' ? FileText : Table2;
+              return (
+                <div
+                  key={slot}
+                  data-selected={Boolean(files[slot])}
+                  className="min-w-0 rounded-xl border border-dashed border-[#bec7b4] bg-[#f1f3e9] p-4 transition-colors data-[selected=true]:border-solid data-[selected=true]:border-[#659273] data-[selected=true]:bg-[#ebf2e3] dark:border-[#647866] dark:bg-[#203126] dark:data-[selected=true]:bg-[#284531]"
+                  onDragOver={(event) => event.preventDefault()}
+                  onDrop={(event) => {
+                    event.preventDefault();
+                    const file = event.dataTransfer.files[0];
+                    if (file && !loading) selectFile(slot, file);
+                  }}
+                >
+                  <label className="block">
+                    <span className="flex items-center gap-2 text-sm font-semibold">
+                      <Icon
+                        aria-hidden="true"
+                        className="size-4 shrink-0 text-teal-700 dark:text-teal-300"
+                      />
+                      {t(`fields.${slot}.label`)}
+                    </span>
+                    <input
+                      id={`bid-${slot}`}
+                      type="file"
+                      accept={slot === 'tender' ? '.pdf,.txt' : '.csv'}
+                      aria-describedby={`bid-${slot}-help`}
+                      className="peer sr-only"
+                      disabled={loading}
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file) selectFile(slot, file);
+                        event.target.value = '';
+                      }}
+                    />
+                    <span className="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-md border border-[#c9d1bf] bg-[#fcfbf5] px-3 text-sm font-medium transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:opacity-50 hover:border-[#5d8567] dark:border-[#647866] dark:bg-[#142219]">
+                      {t('choose')}
+                    </span>
+                  </label>
+                  <p
+                    id={`bid-${slot}-help`}
+                    className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300"
+                  >
+                    {t(`fields.${slot}.help`)}
+                  </p>
+                  {files[slot] && (
+                    <p
+                      aria-live="polite"
+                      className="mt-2 text-sm font-medium wrap-anywhere"
+                    >
+                      {files[slot].name}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          {error && (
+            <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+              {t(`errors.${error}`)}
             </p>
           )}
-        </div>
-        {error && (
-          <p role="alert" className="text-sm text-red-700 dark:text-red-300">
-            {t(`errors.${error}`)}
-          </p>
-        )}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <button
-            type="submit"
-            disabled={!file || loading}
-            className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-teal-800 px-4 text-sm font-semibold text-white transition hover:bg-teal-900 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 dark:bg-teal-300 dark:text-teal-950 dark:hover:bg-teal-200"
-          >
-            {loading ? t('loading') : t('submit')}
-            {loading ? (
-              <LoaderCircle
-                aria-hidden="true"
-                className="size-4 motion-safe:animate-spin"
-              />
-            ) : (
-              <ArrowRight aria-hidden="true" className="size-4" />
-            )}
-          </button>
-          <button
-            type="button"
-            disabled={loading}
-            onClick={() =>
-              selectFile(
-                new File([sampleBid], 'sample-bid.txt', { type: 'text/plain' }),
-                true
-              )
-            }
-            className="min-h-11 cursor-pointer text-sm font-medium text-teal-800 hover:underline disabled:opacity-50 dark:text-teal-300"
-          >
-            {t('sample')}
-          </button>
-        </div>
-      </form>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <button
+              type="submit"
+              disabled={!files.tender || !files.catalog || loading}
+              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-teal-800 px-4 text-sm font-semibold text-white transition hover:bg-teal-900 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 dark:bg-teal-300 dark:text-teal-950 dark:hover:bg-teal-200"
+            >
+              {loading ? t('loading') : t('submit')}
+              {loading ? (
+                <LoaderCircle
+                  aria-hidden="true"
+                  className="size-4 motion-safe:animate-spin"
+                />
+              ) : (
+                <ArrowRight aria-hidden="true" className="size-4" />
+              )}
+            </button>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={useSample}
+              className="min-h-11 cursor-pointer text-sm font-medium text-teal-800 hover:underline disabled:opacity-50 dark:text-teal-300"
+            >
+              {t('sample')}
+            </button>
+          </div>
+        </form>
+      </div>
 
       {report && (
         <section
-          aria-label={t('results')}
-          className="mt-6 border-t border-slate-200 pt-5 dark:border-slate-700"
+          aria-labelledby="comparison-results"
+          className="min-w-0 scroll-mt-20 rounded-2xl border border-[#d9dece] bg-[#fcfbf5] p-5 sm:p-7 lg:col-span-2 dark:border-[#3b5042] dark:bg-[#142219]"
         >
-          <h3 className="font-semibold" aria-live="polite">
+          <h2
+            ref={heading}
+            id="comparison-results"
+            tabIndex={-1}
+            className="text-2xl font-semibold"
+          >
             {t('results')}
-          </h3>
-          {report.cost && (
-            <p className="mt-2 text-sm font-semibold text-teal-800 dark:text-teal-300">
-              {t('estimate', {
-                min: currency(report.cost.minHours),
-                max: currency(report.cost.maxHours),
-              })}
-            </p>
-          )}
-          {report.cost && (
-            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-              {t('estimateBasis', {
-                min: report.cost.minHours,
-                max: report.cost.maxHours,
-                rate: currency(1),
-              })}
-            </p>
-          )}
-          <ol className="mt-3 max-h-72 divide-y divide-slate-200 overflow-auto dark:divide-slate-700">
-            {report.requirements.map(({ source, catalog }, index) => (
-              <li key={index} className="space-y-1 py-3 text-sm">
-                <p className="font-medium break-words">{source.excerpt}</p>
-                <p className="text-slate-600 dark:text-slate-300">
-                  {source.page
-                    ? t('pageLine', { page: source.page, line: source.line })
-                    : t('line', { line: source.line })}
-                </p>
-                <p className="text-slate-700 dark:text-slate-200">
-                  {catalog
-                    ? t('candidate', {
-                        id: catalog.id,
-                        name: t.has(`catalog.${catalog.id}`)
-                          ? t(`catalog.${catalog.id}`)
-                          : catalog.name,
-                      })
-                    : t('pending')}
-                </p>
-              </li>
+          </h2>
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+            {t('reviewNote')}
+          </p>
+          <div
+            aria-label={t('filter')}
+            role="group"
+            className="mt-4 flex flex-wrap gap-2"
+          >
+            <button
+              type="button"
+              aria-pressed={!filter}
+              onClick={() => setFilter(undefined)}
+              className="min-h-11 cursor-pointer rounded-md border px-3 text-sm aria-pressed:border-teal-700 aria-pressed:font-semibold dark:aria-pressed:border-teal-300"
+            >
+              {t('all', { count: report.requirements.length })}
+            </button>
+            {comparisonStatuses.map((status) => (
+              <button
+                key={status}
+                type="button"
+                aria-pressed={filter === status}
+                onClick={() => setFilter(status)}
+                className={`min-h-11 cursor-pointer rounded-md border border-transparent px-3 text-sm aria-pressed:border-current aria-pressed:font-semibold ${statusColors[status]}`}
+              >
+                {t(`statuses.${status}`)} ·{' '}
+                {
+                  report.requirements.filter((item) => item.status === status)
+                    .length
+                }
+              </button>
             ))}
+          </div>
+          <ol className="mt-3 divide-y divide-slate-200 dark:divide-slate-700">
+            {report.requirements
+              .filter((item) => !filter || item.status === filter)
+              .map(({ source, status, reason, candidates }, index) => (
+                <li key={index} className="space-y-3 py-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded px-2 py-1 text-xs font-semibold ${statusColors[status]}`}
+                    >
+                      {t(`statuses.${status}`)}
+                    </span>
+                    <span className="text-sm text-slate-600 dark:text-slate-300">
+                      {t(`reasons.${reason}`)}
+                    </span>
+                  </div>
+                  <div className="grid gap-4 text-sm md:grid-cols-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold">{t('tenderEvidence')}</p>
+                      <p className="mt-1 wrap-anywhere">{source.excerpt}</p>
+                      <p className="mt-1 text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
+                        {source.page
+                          ? t('pageLine', {
+                              file: source.file,
+                              page: source.page,
+                              line: source.line,
+                            })
+                          : t('line', { file: source.file, line: source.line })}
+                      </p>
+                    </div>
+                    <div className="min-w-0">
+                      <p className="font-semibold">{t('catalogEvidence')}</p>
+                      {candidates.length ? (
+                        <ul className="mt-1 space-y-2">
+                          {candidates.map((candidate) => (
+                            <li key={candidate.row}>
+                              <p className="font-medium wrap-anywhere">
+                                {candidate.id && `${candidate.id} · `}
+                                {candidate.name}
+                              </p>
+                              <p className="wrap-anywhere whitespace-pre-line">
+                                {candidate.description}
+                              </p>
+                              <p className="mt-1 text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
+                                {t('catalogRow', {
+                                  file: report.catalogFile,
+                                  row: candidate.row,
+                                })}
+                              </p>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p className="mt-1 wrap-anywhere text-slate-600 dark:text-slate-300">
+                          {t('noEvidence', { file: report.catalogFile })}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              ))}
           </ol>
+          {filter &&
+            !report.requirements.some((item) => item.status === filter) && (
+              <p className="pt-3 text-sm text-slate-600 dark:text-slate-300">
+                {t('emptyFilter')}
+              </p>
+            )}
         </section>
       )}
-    </div>
+    </>
   );
 }
