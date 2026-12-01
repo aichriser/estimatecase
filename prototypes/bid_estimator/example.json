@@ -1,0 +1,34 @@
+{
+  "features": [
+    {
+      "id": "SIGN-01",
+      "name": "电子签章与批量盖章",
+      "terms": ["电子签章", "批量盖章"]
+    },
+    { "id": "SIGN-02", "name": "签章验签", "terms": ["验签", "签名验证"] },
+    {
+      "id": "SIGN-03",
+      "name": "校内统一身份认证",
+      "terms": ["统一身份认证", "单点登录"]
+    },
+    {
+      "id": "SIGN-04",
+      "name": "签章审计与日志导出",
+      "terms": ["审计日志", "日志导出"]
+    }
+  ],
+  "history": [
+    { "project": "模拟高校 A", "feature_id": "SIGN-01", "hours": 24 },
+    { "project": "模拟高校 B", "feature_id": "SIGN-01", "hours": 32 },
+    { "project": "模拟高校 C", "feature_id": "SIGN-01", "hours": 40 },
+    { "project": "模拟高校 A", "feature_id": "SIGN-02", "hours": 12 },
+    { "project": "模拟高校 B", "feature_id": "SIGN-02", "hours": 16 },
+    { "project": "模拟高校 C", "feature_id": "SIGN-02", "hours": 20 },
+    { "project": "模拟高校 A", "feature_id": "SIGN-03", "hours": 16 },
+    { "project": "模拟高校 B", "feature_id": "SIGN-03", "hours": 24 },
+    { "project": "模拟高校 C", "feature_id": "SIGN-03", "hours": 32 },
+    { "project": "模拟高校 A", "feature_id": "SIGN-04", "hours": 8 },
+    { "project": "模拟高校 B", "feature_id": "SIGN-04", "hours": 12 },
+    { "project": "模拟高校 C", "feature_id": "SIGN-04", "hours": 16 }
+  ]
+}

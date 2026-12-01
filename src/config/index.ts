@@ -7,12 +7,14 @@ export type ConfigMap = Record<string, string>;
 
 export const envConfigs: ConfigMap = {
   app_url: process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
-  app_name: process.env.NEXT_PUBLIC_APP_NAME ?? 'ShipAny App',
-  app_description: process.env.NEXT_PUBLIC_APP_DESCRIPTION ?? '',
-  app_logo: process.env.NEXT_PUBLIC_APP_LOGO ?? '/logo.png',
-  app_favicon: process.env.NEXT_PUBLIC_APP_FAVICON ?? '/favicon.ico',
+  app_name: process.env.NEXT_PUBLIC_APP_NAME ?? 'EstimateCase',
+  app_description:
+    process.env.NEXT_PUBLIC_APP_DESCRIPTION ??
+    'Software tender requirements, feature comparison, and implementation cost estimates.',
+  app_logo: process.env.NEXT_PUBLIC_APP_LOGO ?? '/estimatecase-icon.png',
+  app_favicon: process.env.NEXT_PUBLIC_APP_FAVICON ?? '/estimatecase-icon.png',
   app_preview_image:
-    process.env.NEXT_PUBLIC_APP_PREVIEW_IMAGE ?? '/preview.png',
+    process.env.NEXT_PUBLIC_APP_PREVIEW_IMAGE ?? '/estimatecase-preview.png',
   theme: process.env.NEXT_PUBLIC_THEME ?? 'default',
   appearance: process.env.NEXT_PUBLIC_APPEARANCE ?? 'system',
   locale: process.env.NEXT_PUBLIC_DEFAULT_LOCALE ?? 'en',

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { Link, usePathname } from '@/core/i18n/navigation';
 import {
@@ -44,6 +45,7 @@ function NavigationMenuTrigger(
 }
 
 export function Header({ header }: { header: HeaderType }) {
+  const t = useTranslations('landing');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const isScrolledRef = useRef(false);
@@ -83,6 +85,7 @@ export function Header({ header }: { header: HeaderType }) {
   const NavMenu = () => {
     return (
       <NavigationMenu
+        aria-label={t('mainMenu')}
         viewport={false}
         className="**:data-[slot=navigation-menu-content]:top-10 max-lg:hidden"
       >
@@ -146,6 +149,7 @@ export function Header({ header }: { header: HeaderType }) {
   const MobileMenu = ({ closeMenu }: { closeMenu: () => void }) => {
     return (
       <nav
+        aria-label={t('mainMenu')}
         role="navigation"
         className="w-full [--color-border:--alpha(var(--color-foreground)/5%)] [--color-muted:--alpha(var(--color-foreground)/5%)]"
       >
@@ -270,9 +274,8 @@ export function Header({ header }: { header: HeaderType }) {
                 {/* Hamburger menu button for mobile navigation */}
                 <button
                   onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                  aria-label={
-                    isMobileMenuOpen == true ? 'Close Menu' : 'Open Menu'
-                  }
+                  aria-label={t(isMobileMenuOpen ? 'closeMenu' : 'openMenu')}
+                  aria-expanded={isMobileMenuOpen}
                   className="relative z-20 -m-2.5 -mr-3 block cursor-pointer p-2.5 lg:hidden"
                 >
                   <Menu className="m-auto size-5 duration-200 in-data-[state=active]:scale-0 in-data-[state=active]:rotate-180 in-data-[state=active]:opacity-0" />

@@ -1,10 +1,10 @@
 {
   "header": {
     "brand": {
-      "title": "ShipAny Two",
+      "title": "EstimateCase",
       "logo": {
-        "src": "/logo.png",
-        "alt": "ShipAny Two"
+        "src": "/estimatecase-icon.png",
+        "alt": "EstimateCase"
       },
       "url": "/admin"
     },

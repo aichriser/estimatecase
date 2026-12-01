@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "ShipAny 模板二",
-    "description": "ShipAny 是用于构建 AI SaaS 创业项目的 NextJS 脚手架。提供丰富模板和组件，助您快速上线产品。",
-    "keywords": "shipany, shipany-boilerplate, shipany-template-two-demo"
+    "title": "EstimateCase｜软件招投标需求分析",
+    "description": "面向软件投标团队，提取招标需求、对比标准软件功能，并评估功能差距的实施成本。",
+    "keywords": "招投标文件分析, 招标需求, 功能匹配, 实施成本估算"
   },
   "sign": {
     "sign_in_title": "登录",

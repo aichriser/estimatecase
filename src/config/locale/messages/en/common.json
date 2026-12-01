@@ -1,8 +1,8 @@
 {
   "metadata": {
-    "title": "ShipAny Template Two",
-    "description": "ShipAny is a NextJS boilerplate for building AI SaaS startups. Ship Fast with a variety of templates and components.",
-    "keywords": "shipany, shipany-boilerplate, shipany-template-two-demo"
+    "title": "EstimateCase | Software tender analysis",
+    "description": "Review software tender requirements, compare them with your feature catalog, and estimate the cost of closing gaps.",
+    "keywords": "software tender analysis, bid requirements, feature fit, implementation cost"
   },
   "sign": {
     "sign_in_title": "Sign In",
