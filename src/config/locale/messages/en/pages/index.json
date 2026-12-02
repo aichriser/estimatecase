@@ -16,7 +16,7 @@
     "fields": {
       "tender": {
         "label": "Tender document",
-        "help": "Text PDF, Word DOCX, or UTF-8 TXT · Up to 4 MB"
+        "help": "PDF (including scans), Word DOCX, or UTF-8 TXT · Up to 4 MB"
       },
       "catalog": {
         "label": "Standard feature catalog",
@@ -52,16 +52,20 @@
     "noEvidence": "{file} · No corresponding excerpt to cite.",
     "errors": {
       "missing": "Choose a non-empty tender document.",
-      "unsupported": "Choose a text PDF, Word DOCX, or UTF-8 TXT file.",
+      "unsupported": "Choose a PDF, Word DOCX, or UTF-8 TXT file.",
       "size": "The upload is too large. Split the tender or use a smaller file.",
-      "unreadable": "No tender text could be read. Run OCR on scanned PDFs and save legacy Word documents as DOCX.",
+      "unreadable": "No tender text could be read. Check the document quality or save legacy Word documents as DOCX.",
       "limit": "Try a shorter tender section, up to 30 pages or 150 requirements.",
       "missingCatalog": "Choose a non-empty standard feature catalog.",
       "unsupportedCatalog": "Export the standard feature catalog as UTF-8 CSV.",
       "catalogSize": "The standard feature catalog exceeds 256 KB.",
       "invalidCatalog": "Use a UTF-8 CSV with name and description columns and 1–300 complete feature rows.",
       "emptyRequirements": "No explicit requirements found. Try uploading the technical requirements section.",
-      "network": "Comparison could not finish. Please try again."
+      "network": "Comparison could not finish. Please try again.",
+      "ocrLimit": "OCR supports up to 4 scanned pages per file. Split the PDF or upload just the technical requirements.",
+      "ocrFailed": "OCR could not finish. Try again or upload fewer scanned pages.",
+      "ocrBusy": "OCR is processing another document. Try again shortly.",
+      "ocrUnreadable": "No usable text was recognized. Try a clear, correctly oriented scan."
     },
     "template": "Download CSV template",
     "templateFile": "standard-feature-template.csv",
@@ -90,7 +94,10 @@
       "incompleteRow": "CSV row {row} has the wrong number of columns or is missing the feature name or description.",
       "duplicateId": "CSV row {row} repeats a feature ID. Use a unique ID for each feature.",
       "invalidEffort": "CSV row {row} has invalid effort data. Fill in all three ranges and cite a basis, or leave all estimate fields empty."
-    }
+    },
+    "ocrNote": "OCR was used on pages {pages}. Check clauses, numbers, and units against the original PDF.",
+    "ocrUnreadablePages": "No usable text was recognized on pages {pages}. Review these pages manually.",
+    "ocrSource": "OCR"
   },
   "workflow": {
     "title": "A review your bid team can agree on",

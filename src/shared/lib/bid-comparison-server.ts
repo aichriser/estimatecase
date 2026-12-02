@@ -250,6 +250,9 @@ function extractRequirements(
           line: start + 1,
           excerpt,
           ...(tender.kind ? { kind: tender.kind } : {}),
+          ...(tender.ocrPages?.includes(pageIndex + 1)
+            ? { ocr: true as const }
+            : {}),
           ...(start < index ? { endLine: index + 1 } : {}),
         });
       }
@@ -403,12 +406,17 @@ export function compareTender(
   return {
     catalogFile: catalog.file,
     requirements: results,
+    ...(tender.ocrPages ? { ocrPages: tender.ocrPages } : {}),
+    ...(tender.ocrUnreadablePages
+      ? { ocrUnreadablePages: tender.ocrUnreadablePages }
+      : {}),
     effort: summarizeEffort(results),
     recommendation: results.some(
       (item) => item.mandatory && item.status !== 'match'
     )
       ? 'resolveMandatory'
-      : results.some((item) => item.status !== 'match')
+      : tender.ocrUnreadablePages?.length ||
+          results.some((item) => item.status !== 'match')
         ? 'reviewGaps'
         : 'confirmScope',
   };

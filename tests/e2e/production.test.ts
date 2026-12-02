@@ -340,3 +340,31 @@ test('comparison retains competing evidence and never treats negative support as
     '不支持 SAML 登录。'
   );
 });
+
+test('the production upload route recognizes a scanned PDF with the packaged models', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { scannedPdf } = await import('../fixtures/scanned-pdf');
+  const image = await readFile(
+    new URL('../fixtures/tender-scan.jpg', import.meta.url)
+  );
+  const body = new FormData();
+  body.set('file', new File([scannedPdf(image, true)], 'scan.pdf'));
+  body.set(
+    'catalog',
+    new File(['name,description\n离线盘点,支持离线盘点。'], 'catalog.csv')
+  );
+  const response = await fetch(baseUrl + '/api/bid-comparison', {
+    method: 'POST',
+    body,
+    signal: AbortSignal.timeout(35_000),
+  });
+  assert.equal(response.status, 200, await response.clone().text());
+  const report = await response.json();
+  assert.deepEqual(report.ocrPages, [2]);
+  assert.ok(
+    report.requirements.some(
+      (item: { source: { page: number; ocr?: boolean }; status: string }) =>
+        item.source.page === 2 && item.source.ocr && item.status === 'match'
+    )
+  );
+});

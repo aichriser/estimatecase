@@ -15,6 +15,20 @@ const withNextIntl = createNextIntlPlugin({
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: process.env.VERCEL ? undefined : 'standalone',
+  serverExternalPackages: [
+    '@napi-rs/canvas',
+    '@tesseract.js-data/chi_sim',
+    '@tesseract.js-data/eng',
+    'tesseract.js',
+  ],
+  outputFileTracingIncludes: {
+    '/api/bid-comparison': [
+      './node_modules/.pnpm/@tesseract.js-data+*@*/node_modules/@tesseract.js-data/*/index.js',
+      './node_modules/.pnpm/@tesseract.js-data+*@*/node_modules/@tesseract.js-data/*/package.json',
+      './node_modules/.pnpm/@tesseract.js-data+*@*/node_modules/@tesseract.js-data/*/4.0.0_best_int/*.gz',
+      './node_modules/.pnpm/tesseract.js-core@*/node_modules/tesseract.js-core/*-lstm.wasm',
+    ],
+  },
   reactStrictMode: false,
   pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
   images: {

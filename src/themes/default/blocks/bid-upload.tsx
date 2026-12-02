@@ -101,7 +101,7 @@ export function BidUpload() {
       const response = await fetch('/api/bid-comparison', {
         method: 'POST',
         body,
-        signal: AbortSignal.timeout(25_000),
+        signal: AbortSignal.timeout(40_000),
       });
       const payload = await response.json();
       if (response.ok) setReport(payload);
@@ -252,6 +252,21 @@ export function BidUpload() {
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
             {t('reviewNote')}
           </p>
+          {report.ocrPages?.length ? (
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+              {t('ocrNote', { pages: report.ocrPages.join(', ') })}
+            </p>
+          ) : null}
+          {report.ocrUnreadablePages?.length ? (
+            <p
+              role="status"
+              className="mt-2 text-sm font-medium text-amber-900 dark:text-amber-200"
+            >
+              {t('ocrUnreadablePages', {
+                pages: report.ocrUnreadablePages.join(', '),
+              })}
+            </p>
+          ) : null}
           <div className="mt-5 grid gap-3 lg:grid-cols-2">
             <div className="rounded-xl border p-4">
               <h3 className="font-semibold">{t('recommendationTitle')}</h3>
@@ -360,7 +375,14 @@ export function BidUpload() {
                     </div>
                     <div className="grid gap-4 text-sm md:grid-cols-2">
                       <div className="min-w-0">
-                        <p className="font-semibold">{t('tenderEvidence')}</p>
+                        <p className="font-semibold">
+                          {t('tenderEvidence')}
+                          {source.ocr && (
+                            <span className="ml-2 rounded border px-1.5 py-0.5 text-xs font-medium">
+                              {t('ocrSource')}
+                            </span>
+                          )}
+                        </p>
                         <p className="mt-1 wrap-anywhere whitespace-pre-line">
                           {source.excerpt}
                         </p>

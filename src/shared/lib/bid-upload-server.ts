@@ -1,7 +1,16 @@
-import { extractText, getDocumentProxy } from 'unpdf';
+import {
+  createIsomorphicCanvasFactory,
+  extractText,
+  getDocumentProxy,
+} from 'unpdf';
 
 import { maxBidBytes, maxBidPages } from './bid-analysis';
 import { type CatalogIssue } from './bid-comparison';
+import {
+  findScanPages,
+  maxOcrPages,
+  recognizeScanPages,
+} from './bid-ocr-server';
 import { readWordParagraphs } from './bid-word-server';
 
 type TenderDocument = {
@@ -9,6 +18,8 @@ type TenderDocument = {
   isPdf: boolean;
   file: string;
   kind?: 'word';
+  ocrPages?: number[];
+  ocrUnreadablePages?: number[];
 };
 
 export class BidUploadError extends Error {
@@ -60,11 +71,43 @@ export async function readTender(
   const isPdf = /\.pdf$/i.test(file.name);
   const data = await file.arrayBuffer();
   let pages: string[];
+  const ocrPages: number[] = [];
+  const ocrUnreadablePages: number[] = [];
   if (isPdf) {
-    const pdf = await getDocumentProxy(data, { maxImageSize: 16_777_216 });
+    const CanvasFactory = allowWord
+      ? await createIsomorphicCanvasFactory(() => import('@napi-rs/canvas'))
+      : undefined;
+    const pdf = await getDocumentProxy(data, {
+      maxImageSize: 16_777_216,
+      ...(CanvasFactory ? { CanvasFactory } : {}),
+    });
     try {
       if (pdf.numPages > maxBidPages) throw new BidUploadError('limit', 422);
       pages = (await extractText(pdf, { mergePages: false })).text;
+      if (allowWord) {
+        const scanPages = await findScanPages(pdf, pages);
+        if (scanPages.length > maxOcrPages)
+          throw new BidUploadError('ocrLimit', 422);
+        if (scanPages.length) {
+          const recognized = await recognizeScanPages(pdf, scanPages).catch(
+            () => {
+              throw new BidUploadError('ocrFailed', 503);
+            }
+          );
+          if (!recognized) throw new BidUploadError('ocrBusy', 503);
+          for (const number of scanPages) {
+            const text = recognized.get(number);
+            if (text) {
+              pages[number - 1] = text;
+              ocrPages.push(number);
+            } else {
+              ocrUnreadablePages.push(number);
+            }
+          }
+          if (!ocrPages.length && !pages.some((page) => /\p{L}/u.test(page)))
+            throw new BidUploadError('ocrUnreadable', 422);
+        }
+      }
     } finally {
       await pdf.destroy();
     }
@@ -83,6 +126,8 @@ export async function readTender(
     isPdf,
     file: file.name,
     kind: isWord ? ('word' as const) : undefined,
+    ...(ocrPages.length ? { ocrPages } : {}),
+    ...(ocrUnreadablePages.length ? { ocrUnreadablePages } : {}),
   };
 }
 

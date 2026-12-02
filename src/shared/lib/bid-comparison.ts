@@ -16,6 +16,10 @@ export const comparisonErrors = [
   'catalogSize',
   'invalidCatalog',
   'emptyRequirements',
+  'ocrLimit',
+  'ocrFailed',
+  'ocrBusy',
+  'ocrUnreadable',
 ] as const;
 
 export type ComparisonError = (typeof comparisonErrors)[number];
@@ -46,6 +50,7 @@ export type TenderSource = {
   excerpt: string;
   kind?: 'word';
   endLine?: number;
+  ocr?: true;
 };
 
 export type ComparisonItem = {
@@ -67,6 +72,8 @@ export type ComparisonItem = {
 export type ComparisonReport = {
   catalogFile: string;
   requirements: ComparisonItem[];
+  ocrPages?: number[];
+  ocrUnreadablePages?: number[];
   effort: {
     items: Array<{
       feature: CatalogFeature;
