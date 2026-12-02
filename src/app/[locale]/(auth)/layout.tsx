@@ -11,7 +11,7 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid min-h-svh grid-rows-[auto_1fr] gap-12 px-4 pt-4 pb-12">
+    <div className="grid min-h-svh grid-rows-[auto_1fr] gap-12 px-4 pt-4 pb-12 [--p-field-text:var(--foreground)] dark:[--p-field-text:#fff]">
       <header className="site-utility-header container pb-4">
         <BrandLogo
           brand={{

@@ -193,7 +193,6 @@ export function SignUp({
                 <Input
                   id="email"
                   type="email"
-                  className="text-foreground dark:text-white"
                   placeholder={t('email_placeholder')}
                   required
                   onChange={(e) => {
