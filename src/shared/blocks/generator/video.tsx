@@ -887,7 +887,7 @@ export function VideoGenerator({
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center py-16 text-center">
-                    <div className="bg-muted mb-4 flex h-16 w-16 items-center justify-center rounded-full">
+                    <div className="bg-muted mb-4 flex h-16 w-16 items-center justify-center rounded-lg">
                       <Video className="text-muted-foreground h-10 w-10" />
                     </div>
                     <p className="text-muted-foreground">

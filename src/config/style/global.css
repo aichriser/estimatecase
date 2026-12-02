@@ -1,5 +1,13 @@
+@layer theme, base, puppertino, components, utilities;
+
 @import 'tailwindcss';
 @import './theme.css';
+@import '@codedgar/puppertino/buttons' layer(puppertino);
+@import '@codedgar/puppertino/cards' layer(puppertino);
+@import '@codedgar/puppertino/forms' layer(puppertino);
+@import '@codedgar/puppertino/segmented-controls' layer(puppertino);
+@import '@codedgar/puppertino/disclosure' layer(puppertino);
+@import './design-system.css';
 
 @custom-variant dark (&:is(.dark *));
 

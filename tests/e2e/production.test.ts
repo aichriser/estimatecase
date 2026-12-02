@@ -410,3 +410,44 @@ test('home renders Puppertino actions, disclosure and segmented filters', async 
     assert.match(html, /data-review-upload[^>]+p-form/);
   }
 });
+
+test('all page families inherit the system surface and use shared Puppertino actions', async () => {
+  for (const route of [
+    '/zh',
+    '/zh/sign-in',
+    '/zh/sign-up',
+    '/zh/docs',
+    '/zh/pricing',
+    '/zh/showcases',
+    '/zh/updates',
+    '/zh/chat',
+    '/zh/ai-image-generator',
+    '/zh/ai-music-generator',
+    '/zh/ai-video-generator',
+  ]) {
+    const response = await fetch(baseUrl + route, { redirect: 'manual' });
+    assert.equal(response.status, 200, route);
+    const html = (await response.text()).replace(
+      /<script\b[^>]*>[\s\S]*?<\/script>/gi,
+      ''
+    );
+    assert.ok(
+      /<body[^>]+data-design-system="puppertino"/.test(html),
+      route + ' lacks the shared design'
+    );
+    assert.ok(
+      !/noto_sans_mono|jetbrains_mono|merriweather/.test(html),
+      route + ' still loads external typography'
+    );
+    assert.ok(
+      !/from-purple-400|review-glow/.test(html),
+      route + ' contains decorative effects'
+    );
+    if (route.endsWith('sign-in') || route.endsWith('sign-up')) {
+      assert.ok(
+        /data-slot="button"[^>]+p-button/.test(html),
+        route + ' lacks a Puppertino action'
+      );
+    }
+  }
+});

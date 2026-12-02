@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 
 import { LazyImage, SmartIcon } from '@/shared/blocks/common';
-import { BorderBeam } from '@/shared/components/magicui/border-beam';
 import {
   Accordion,
   AccordionContent,
@@ -101,11 +100,6 @@ export function FeaturesAccordion({
                   </motion.div>
                 </AnimatePresence>
               </div>
-              <BorderBeam
-                duration={6}
-                size={200}
-                className="from-transparent via-yellow-700 to-transparent dark:via-white/50"
-              />
             </div>
           </ScrollAnimation>
         </div>

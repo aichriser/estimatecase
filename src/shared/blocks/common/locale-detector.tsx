@@ -1,9 +1,9 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { X } from 'lucide-react';
 import { useLocale } from 'next-intl';
-import { useSearchParams } from 'next/navigation';
 
 import { usePathname, useRouter } from '@/core/i18n/navigation';
 import { envConfigs } from '@/config';
@@ -237,7 +237,7 @@ export function LocaleDetector() {
     <>
       <div
         ref={bannerRef}
-        className="from-primary to-primary/80 text-primary-foreground fixed top-0 right-0 left-0 z-[51] hidden bg-gradient-to-r shadow-lg md:block"
+        className="bg-primary text-primary-foreground fixed top-0 right-0 left-0 z-[51] hidden md:block"
       >
         <div className="container py-2.5">
           <div className="flex items-center justify-between gap-4">

@@ -147,7 +147,7 @@ export function SignUser({
           <DropdownMenuTrigger asChild>
             <Button
               variant="ghost"
-              className="relative h-10 w-10 rounded-full p-0"
+              className="relative h-10 w-10 rounded-lg p-0"
             >
               <Avatar>
                 <AvatarImage

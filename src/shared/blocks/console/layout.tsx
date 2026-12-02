@@ -112,7 +112,7 @@ export function ConsoleLayout({
 
       {/* Main Content */}
       <div className="container">
-        <div className="flex flex-wrap gap-8 py-8">
+        <div className="flex flex-wrap gap-12 pt-4 pb-12">
           {/* Left Sidebar (Desktop) */}
           <div className="hidden w-64 flex-shrink-0 md:block">
             {/* Search Box */}

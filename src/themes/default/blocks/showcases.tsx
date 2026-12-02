@@ -95,7 +95,7 @@ export function Showcases({
                   {isSelected ? (
                     <>
                       <span className="bg-primary absolute inset-0 rounded-lg p-[2px]">
-                        <span className="bg-background block h-full w-full rounded-[calc(0.5rem-2px)]" />
+                        <span className="bg-background block h-full w-full rounded-lg" />
                       </span>
                       <span className="bg-primary relative z-10 bg-clip-text text-transparent">
                         {group.title}

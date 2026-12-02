@@ -20,6 +20,22 @@ body {
   font-size: 1.5em;
 }
 
+#nd-page :is(h2, h3) {
+  scroll-margin-top: 6rem;
+}
+
+#nd-page h2:not(:first-child) {
+  margin-block-start: var(--site-section-gap);
+}
+
+#nd-docs-layout :is(button, input, pre, details) {
+  border-radius: 8px;
+}
+
+#nd-docs-layout :is(main, article, aside, pre, details) {
+  backdrop-filter: none;
+}
+
 .docs a:not([href^='#']) {
   color: var(--primary);
 }

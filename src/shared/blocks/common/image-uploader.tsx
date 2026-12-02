@@ -464,8 +464,8 @@ export function ImageUploader({
       onDrop={handleDrop}
     >
       {isDragActive && (
-        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/10 backdrop-blur-sm">
-          <div className="bg-background/80 text-foreground rounded-full px-4 py-2 text-sm font-medium shadow-sm">
+        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-black/35">
+          <div className="bg-background/80 text-foreground rounded-lg px-4 py-2 text-sm font-medium shadow-sm">
             Drop to upload
           </div>
         </div>
@@ -517,7 +517,7 @@ export function ImageUploader({
                     type="button"
                     size="icon"
                     variant="secondary"
-                    className="bg-background/50 text-foreground hover:bg-background/50 h-10 w-10 rounded-full shadow-sm backdrop-blur focus-visible:ring-2 focus-visible:ring-white/70"
+                    className="bg-background text-foreground hover:bg-muted h-10 w-10 rounded-lg focus-visible:ring-2 focus-visible:ring-white/70"
                     onClick={() => openReplacePicker(item.id)}
                     aria-label="Upload a new image to replace"
                   >
@@ -556,7 +556,7 @@ export function ImageUploader({
                 className="flex h-32 w-32 flex-col items-center justify-center gap-2"
                 onClick={openFilePicker}
               >
-                <div className="border-border flex h-10 w-10 items-center justify-center rounded-full border border-dashed">
+                <div className="border-border flex h-10 w-10 items-center justify-center rounded-lg border border-dashed">
                   <IconUpload className="h-5 w-5" />
                 </div>
                 <span className="text-xs font-medium">Upload</span>

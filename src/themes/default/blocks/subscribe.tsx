@@ -73,7 +73,7 @@ export function Subscribe({
 
           <ScrollAnimation delay={0.3}>
             <div className="mx-auto mt-10 max-w-xl overflow-hidden lg:mt-12">
-              <div className="bg-background has-[input:focus]:ring-muted relative grid grid-cols-[1fr_auto] items-center overflow-hidden rounded-[calc(var(--radius)+0.75rem)] border pr-3 shadow shadow-zinc-950/5 has-[input:focus]:ring-2">
+              <div className="bg-background has-[input:focus]:ring-muted relative grid grid-cols-[1fr_auto] items-center overflow-hidden rounded-3xl border pr-3 shadow shadow-zinc-950/5 has-[input:focus]:ring-2">
                 <Mail className="text-caption pointer-events-none absolute inset-y-0 left-5 my-auto size-5" />
 
                 <input

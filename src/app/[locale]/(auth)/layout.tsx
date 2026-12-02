@@ -11,8 +11,8 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex h-screen w-screen items-center justify-center">
-      <div className="absolute top-4 left-4">
+    <div className="grid min-h-svh grid-rows-[auto_1fr] gap-12 px-4 pt-4 pb-12">
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <BrandLogo
           brand={{
             title: envConfigs.app_name,
@@ -25,12 +25,12 @@ export default function AuthLayout({
             className: '',
           }}
         />
-      </div>
-      <div className="absolute top-4 right-4 flex items-center gap-4">
-        <ThemeToggler />
-        <LocaleSelector type="button" />
-      </div>
-      <div className="w-full px-4">{children}</div>
+        <div className="flex items-center gap-4">
+          <ThemeToggler />
+          <LocaleSelector type="button" />
+        </div>
+      </header>
+      <main className="grid w-full place-items-center">{children}</main>
     </div>
   );
 }

@@ -1,0 +1,91 @@
+[data-design-system='puppertino'] {
+  --p-color-current: var(--primary);
+  --p-text-primary: var(--foreground);
+  --p-bg-card: var(--card);
+  --p-color-card: var(--card-foreground);
+  --p-bd-card: var(--border);
+  /* Keep the same scales when the documentation bundle loads Tailwind defaults. */
+  --radius-xs: 8px;
+  --radius-sm: 8px;
+  --radius-md: 8px;
+  --radius-lg: 8px;
+  --radius-xl: 16px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
+  --radius-4xl: 24px;
+  --font-weight-thin: 400;
+  --font-weight-extralight: 400;
+  --font-weight-light: 400;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 600;
+  --font-weight-black: 600;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-weight: 400;
+}
+
+[data-design-system='puppertino'] :is(.p-button, .p-field, .p-segmented) {
+  font-family: inherit;
+}
+
+[data-design-system='puppertino'] .p-button {
+  --p-button-radius: 8px;
+  --p-button-font-weight: 500;
+}
+
+[data-design-system='puppertino'] .p-button > svg {
+  fill: none;
+}
+
+[data-design-system='puppertino'] .p-field {
+  --p-field-radius: 8px;
+  font-weight: 400;
+}
+
+[data-design-system='puppertino'] :is(.p-card, [data-slot='card']) {
+  box-shadow: none;
+}
+
+@layer components {
+  [data-design-system='puppertino'] .p-card {
+    margin: 0;
+  }
+}
+
+[data-design-system='puppertino']
+  :is([data-slot='card'], [data-slot='dialog-content']) {
+  backdrop-filter: none;
+}
+
+[data-design-system='puppertino'] :is(strong, b) {
+  font-weight: 600;
+}
+
+[data-design-system='puppertino'] :is(.rounded, .rounded-full, kbd, code) {
+  border-radius: 8px;
+}
+
+[data-design-system='puppertino'] .shiki [class*='backdrop-blur'] {
+  background: var(--card);
+  backdrop-filter: none;
+}
+
+[data-design-system='puppertino'] .estimate-tabs {
+  --p-seg-radius: 8px;
+}
+
+.site-section-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-section-gap);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  [data-design-system='puppertino'] .site-navigation-material {
+    background: var(--background);
+    backdrop-filter: none;
+  }
+}

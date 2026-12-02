@@ -1,9 +1,3 @@
-@import '@codedgar/puppertino/buttons' layer(puppertino);
-@import '@codedgar/puppertino/cards' layer(puppertino);
-@import '@codedgar/puppertino/forms' layer(puppertino);
-@import '@codedgar/puppertino/segmented-controls' layer(puppertino);
-@import '@codedgar/puppertino/disclosure' layer(puppertino);
-
 .estimate-landing:has(> .estimate-home) {
   --estimate-radius-control: 8px;
   --estimate-radius-card: 16px;

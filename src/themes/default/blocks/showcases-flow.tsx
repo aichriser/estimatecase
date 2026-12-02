@@ -144,7 +144,7 @@ export function ShowcasesFlow({
                   {isSelected ? (
                     <>
                       <span className="bg-primary absolute inset-0 rounded-lg p-[2px]">
-                        <span className="bg-background block h-full w-full rounded-[calc(0.5rem-2px)]" />
+                        <span className="bg-background block h-full w-full rounded-lg" />
                       </span>
                       <span className="bg-primary relative z-10 bg-clip-text text-transparent">
                         {group.title}
@@ -241,7 +241,7 @@ export function ShowcasesFlow({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm md:p-8"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 md:p-8"
               onClick={() => setSelectedIndex(null)}
             >
               <button
@@ -252,7 +252,7 @@ export function ShowcasesFlow({
               </button>
 
               <button
-                className="absolute top-1/2 left-4 z-50 -translate-y-1/2 rounded-full bg-black/20 p-2 text-white/70 transition-colors hover:bg-black/40 hover:text-white"
+                className="absolute top-1/2 left-4 z-50 -translate-y-1/2 rounded-lg bg-black/20 p-2 text-white/70 transition-colors hover:bg-black/40 hover:text-white"
                 onClick={(e) => {
                   e.stopPropagation();
                   handlePrevious();
@@ -262,7 +262,7 @@ export function ShowcasesFlow({
               </button>
 
               <button
-                className="absolute top-1/2 right-4 z-50 -translate-y-1/2 rounded-full bg-black/20 p-2 text-white/70 transition-colors hover:bg-black/40 hover:text-white"
+                className="absolute top-1/2 right-4 z-50 -translate-y-1/2 rounded-lg bg-black/20 p-2 text-white/70 transition-colors hover:bg-black/40 hover:text-white"
                 onClick={(e) => {
                   e.stopPropagation();
                   handleNext();

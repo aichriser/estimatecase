@@ -675,7 +675,7 @@ export function MusicGenerator({ className, srOnlyTitle }: SongGeneratorProps) {
                                     className="object-cover"
                                   />
                                 ) : (
-                                  <div className="from-primary/20 to-accent/20 flex h-full w-full items-center justify-center bg-gradient-to-br">
+                                  <div className="bg-muted flex h-full w-full items-center justify-center">
                                     <Music className="text-muted-foreground h-6 w-6" />
                                   </div>
                                 )}
@@ -684,7 +684,7 @@ export function MusicGenerator({ className, srOnlyTitle }: SongGeneratorProps) {
                                 <Button
                                   size="sm"
                                   variant="secondary"
-                                  className="absolute top-6 right-6 h-8 w-8 rounded-full p-0 shadow-lg"
+                                  className="absolute top-6 right-6 h-8 w-8 rounded-lg p-0 shadow-lg"
                                   onClick={() => togglePlay(song)}
                                   disabled={isCurrentlyLoading}
                                 >
@@ -762,7 +762,7 @@ export function MusicGenerator({ className, srOnlyTitle }: SongGeneratorProps) {
                   </div>
                 ) : (
                   <div className="flex flex-col items-center justify-center py-12 text-center">
-                    <div className="bg-muted mb-4 flex h-16 w-16 items-center justify-center rounded-full">
+                    <div className="bg-muted mb-4 flex h-16 w-16 items-center justify-center rounded-lg">
                       <Music className="text-muted-foreground h-8 w-8" />
                     </div>
                     <p className="text-muted-foreground mb-2">
