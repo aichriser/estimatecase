@@ -1,10 +1,13 @@
 import { parse } from 'csv-parse/sync';
 
 import {
+  effortRoles,
   maxCatalogBytes,
   type CatalogFeature,
+  type CatalogIssue,
   type ComparisonItem,
   type ComparisonReport,
+  type RoleHours,
   type TenderSource,
 } from './bid-comparison';
 import { BidUploadError, type readTender } from './bid-upload-server';
@@ -13,7 +16,17 @@ const headers = {
   id: ['功能编号', 'id'],
   name: ['功能名称', 'name'],
   description: ['功能描述', 'description'],
+  aliases: ['别名', 'aliases'],
+  basis: ['估算依据', 'estimate_basis'],
 };
+const effortHeaders = [
+  ['人力最少', 'coordination_min'],
+  ['人力最多', 'coordination_max'],
+  ['开发最少', 'development_min'],
+  ['开发最多', 'development_max'],
+  ['测试最少', 'testing_min'],
+  ['测试最多', 'testing_max'],
+];
 
 export async function readCatalog(value: FormDataEntryValue | null) {
   if (!(value instanceof File) || !value.size) {
@@ -41,38 +54,89 @@ export async function readCatalog(value: FormDataEntryValue | null) {
     const id = indices(headers.id);
     const name = indices(headers.name);
     const description = indices(headers.description);
-    if (name.length !== 1 || description.length !== 1 || id.length > 1) {
+    const aliases = indices(headers.aliases);
+    const basis = indices(headers.basis);
+    const hours = effortHeaders.map(indices);
+    if (
+      name.length !== 1 ||
+      description.length !== 1 ||
+      [id, aliases, basis, ...hours].some((column) => column.length > 1) ||
+      (hours.some((column) => column.length) &&
+        [...hours, basis].some((column) => !column.length))
+    ) {
       throw new Error('Invalid columns');
     }
 
+    const seen = new Set<string>();
     const features: CatalogFeature[] = rows.flatMap((row, index) => {
       if (row.every((cell) => !cell.trim())) return [];
+      const invalid = (issue: CatalogIssue) =>
+        new BidUploadError('invalidCatalog', 422, { row: index + 2, issue });
       if (
         row.length !== header.length ||
         !row[name[0]].trim() ||
         !row[description[0]].trim()
       ) {
-        throw new Error('Incomplete feature row');
+        throw invalid('incompleteRow');
+      }
+      const featureId = row[id[0]]?.trim() || null;
+      if (featureId) {
+        const key = featureId.normalize('NFKC').toLowerCase();
+        if (seen.has(key)) throw invalid('duplicateId');
+        seen.add(key);
+      }
+      const names = row[aliases[0]]
+        ?.split('|')
+        .map((name) => name.trim())
+        .filter(Boolean);
+      const evidence = row[basis[0]]?.trim();
+      const hourCells = hours.map(([column]) => row[column]?.trim() ?? '');
+      let effort: CatalogFeature['effort'];
+      if (evidence || hourCells.some(Boolean)) {
+        const values = hourCells.map(Number);
+        if (
+          !evidence ||
+          hourCells.some(
+            (cell, position) =>
+              !/^\d+(?:\.\d{1,2})?$/.test(cell) || values[position] > 100_000
+          ) ||
+          values[0] > values[1] ||
+          values[2] > values[3] ||
+          values[4] > values[5]
+        ) {
+          throw invalid('invalidEffort');
+        }
+        effort = {
+          basis: evidence,
+          hours: {
+            coordination: { min: values[0], max: values[1] },
+            development: { min: values[2], max: values[3] },
+            testing: { min: values[4], max: values[5] },
+          },
+        };
       }
       return [
         {
-          id: row[id[0]]?.trim() || null,
+          id: featureId,
           name: row[name[0]],
           description: row[description[0]],
           row: index + 2,
+          ...(names?.length ? { aliases: names } : {}),
+          ...(effort ? { effort } : {}),
         },
       ];
     });
     if (!features.length || features.length > 300)
       throw new Error('Invalid row count');
     return { file: value.name, features };
-  } catch {
+  } catch (error) {
+    if (error instanceof BidUploadError) throw error;
     throw new BidUploadError('invalidCatalog', 422);
   }
 }
 
 const enumeration =
-  /^\s*(?:[•●▪*-]+\s*|(?:\d+(?:\.\d+)*|[一二三四五六七八九十]+)[、.．)）]\s*)/u;
+  /^\s*(?:[★☆▲△•●▪*－-]+\s*|(?:\d+(?:\.\d+)*|[一二三四五六七八九十]+)[、.．)）]\s*)+/u;
 const heading =
   /^(?:第.{1,8}[章节部分]|(?:功能|技术|业务|系统|软件)(?:需求|要求|规格)[：:]?$|(?:functional|technical|software) requirements:?$)/iu;
 const procurement =
@@ -86,6 +150,19 @@ const negative =
 const restriction =
   /仅限|仅支持|只支持|不支持|除外|仅适用|\bonly\b|\bexcept\b|\bexcluding\b|does not support/iu;
 const statement = /[^。！？；!?;]+[。！？；!?;]?/gu;
+const mandatory = /^\s*[★*]|必须|不得|不允许|\b(?:must|shall)\b/iu;
+
+function retention(text: string) {
+  const match =
+    /^(.+?)[,，]?(?:且)?保留(至少|不少于|不低于)?(\d+)天$/u.exec(text) ??
+    /^(.+?)andretainlogsfor(atleast)(\d+)days$/u.exec(text);
+  const duration = /^(.+?)with(\d+)-dayretention$/u.exec(text);
+  const days = Number(match?.[3] ?? duration?.[2]);
+  const scope = match?.[1] ?? duration?.[1];
+  return scope && Number.isSafeInteger(days)
+    ? { scope, days, minimum: Boolean(match?.[2]) }
+    : null;
+}
 
 function normalize(text: string) {
   return text
@@ -123,26 +200,106 @@ function extractRequirements(
   tender: Awaited<ReturnType<typeof readTender>>,
   names: Set<string>
 ) {
-  return tender.pages.flatMap((page, pageIndex) =>
-    page.split(/\r\n|\r|\n/).flatMap((line, index) => {
+  return tender.pages.flatMap((page, pageIndex) => {
+    const lines = page.split(/\r\n|\r|\n/);
+    const sources: TenderSource[] = [];
+    for (let index = 0; index < lines.length; index++) {
+      let line = lines[index];
+      const start = index;
       const stripped = line.trim().replace(enumeration, '');
-      if (heading.test(stripped) || procurement.test(stripped)) return [];
-      return (line.match(statement) ?? []).flatMap((part): TenderSource[] => {
+      if (heading.test(stripped) || procurement.test(stripped)) continue;
+      while (
+        tender.isPdf &&
+        requirement.test(stripped) &&
+        !/[。！？；.!?;]\s*$/u.test(line) &&
+        index + 1 < lines.length
+      ) {
+        const next = lines[index + 1].trim();
+        const left = normalize(line);
+        const right = normalize(next);
+        const joined = left + right;
+        const joinsName = [...names].some(
+          (name) =>
+            name.length >= 2 &&
+            joined.includes(name) &&
+            !left.includes(name) &&
+            !right.includes(name)
+        );
+        const continuesCondition =
+          /^(?:且|并|以及|其中|同时|不少于|不低于|至少|and\b|with\b|for at least\b)/iu.test(
+            next
+          );
+        if (
+          !next ||
+          enumeration.test(next) ||
+          (!continuesCondition && (requirement.test(next) || !joinsName)) ||
+          heading.test(next) ||
+          procurement.test(next)
+        )
+          break;
+        line += '\n' + lines[++index];
+      }
+      for (const part of line.match(statement) ?? []) {
         const excerpt = part.trim();
         const content = excerpt.replace(enumeration, '').trim();
         if (!requirement.test(content) && !names.has(normalize(content)))
-          return [];
-        return [
-          {
-            file: tender.file,
-            page: tender.isPdf ? pageIndex + 1 : null,
-            line: index + 1,
-            excerpt,
-          },
-        ];
-      });
-    })
-  );
+          continue;
+        sources.push({
+          file: tender.file,
+          page: tender.isPdf ? pageIndex + 1 : null,
+          line: start + 1,
+          excerpt,
+          ...(tender.kind ? { kind: tender.kind } : {}),
+          ...(start < index ? { endLine: index + 1 } : {}),
+        });
+      }
+    }
+    return sources;
+  });
+}
+
+function summarizeEffort(
+  requirements: ComparisonItem[]
+): ComparisonReport['effort'] {
+  const items = new Map<number, ComparisonReport['effort']['items'][number]>();
+  let unestimated = 0;
+  for (const [
+    index,
+    { status, candidates, source },
+  ] of requirements.entries()) {
+    if (status !== 'gap' && status !== 'missing') continue;
+    const [feature] = candidates;
+    if (!feature?.effort || candidates.length !== 1) {
+      unestimated++;
+      continue;
+    }
+    const item = items.get(feature.row) ?? {
+      feature,
+      ...feature.effort,
+      requirementLines: [],
+      requirementNumbers: [],
+    };
+    item.requirementLines.push(source.line);
+    item.requirementNumbers.push(index + 1);
+    items.set(feature.row, item);
+  }
+  const roles: RoleHours = {
+    coordination: { min: 0, max: 0 },
+    development: { min: 0, max: 0 },
+    testing: { min: 0, max: 0 },
+  };
+  const total = { min: 0, max: 0 };
+  for (const bound of ['min', 'max'] as const) {
+    for (const role of effortRoles) {
+      let hundredths = 0;
+      for (const item of items.values())
+        hundredths += Math.round(item.hours[role][bound] * 100);
+      roles[role][bound] = hundredths / 100;
+      total[bound] += hundredths;
+    }
+    total[bound] /= 100;
+  }
+  return { items: [...items.values()], roles, total, unestimated };
 }
 
 export function compareTender(
@@ -155,6 +312,9 @@ export function compareTender(
     return {
       feature,
       name,
+      names: [name, ...(feature.aliases ?? []).map(normalize)]
+        .filter(Boolean)
+        .sort((a, b) => b.length - a.length),
       tokens: tokens(feature.name.toLowerCase()),
       description,
       normalized: normalize(description),
@@ -165,20 +325,19 @@ export function compareTender(
   });
   const requirements = extractRequirements(
     tender,
-    new Set(features.map(({ name }) => name))
+    new Set(features.flatMap(({ names }) => names))
   );
   if (!requirements.length) throw new BidUploadError('emptyRequirements', 422);
   if (requirements.length > 150) throw new BidUploadError('limit', 422);
 
-  return {
-    catalogFile: catalog.file,
-    requirements: requirements.map((source): ComparisonItem => {
+  const results = requirements
+    .map((source): ComparisonItem => {
       const claim = normalize(source.excerpt);
       const direct = features.filter(
-        ({ name, normalized, clauses }) =>
+        ({ names, normalized, clauses }) =>
           normalized === claim ||
           clauses.includes(claim) ||
-          (name.length >= 2 && claim.includes(name))
+          names.some((name) => name.length >= 2 && claim.includes(name))
       );
       const words = tokens(source.excerpt.toLowerCase());
       const similar = direct.length
@@ -197,13 +356,15 @@ export function compareTender(
       const candidate = similar[0];
       if (!candidate)
         return { source, candidates, status: 'missing', reason: 'noEntry' };
+      const alias = candidate.names.find((name) => claim.includes(name));
+      const canonical = alias ? claim.replace(alias, candidate.name) : claim;
       const explicitlyUnsupported = candidate.description
         .split(/[。；;\n]+/u)
         .some((part) => {
           const statement = part.trim();
           return (
             negative.test(statement) &&
-            normalize(statement.replace(negative, '')) === claim
+            normalize(statement.replace(negative, '')) === canonical
           );
         });
       if (explicitlyUnsupported)
@@ -215,11 +376,40 @@ export function compareTender(
         };
       if (
         !restriction.test(candidate.description) &&
-        (candidate.normalized === claim || candidate.clauses.includes(claim))
+        (candidate.normalized === canonical ||
+          candidate.clauses.includes(canonical))
       ) {
         return { source, candidates, status: 'match', reason: 'sameText' };
       }
+      const required = retention(canonical);
+      const offered = retention(candidate.normalized);
+      if (
+        required &&
+        offered &&
+        required.minimum &&
+        required.scope === offered.scope &&
+        required.scope === candidate.name &&
+        !restriction.test(candidate.description)
+      ) {
+        return offered.days >= required.days
+          ? { source, candidates, status: 'match', reason: 'thresholdMet' }
+          : { source, candidates, status: 'gap', reason: 'thresholdGap' };
+      }
       return { source, candidates, status: 'gap', reason: 'scopeDiff' };
-    }),
+    })
+    .map((item) =>
+      mandatory.test(item.source.excerpt) ? { ...item, mandatory: true } : item
+    );
+  return {
+    catalogFile: catalog.file,
+    requirements: results,
+    effort: summarizeEffort(results),
+    recommendation: results.some(
+      (item) => item.mandatory && item.status !== 'match'
+    )
+      ? 'resolveMandatory'
+      : results.some((item) => item.status !== 'match')
+        ? 'reviewGaps'
+        : 'confirmScope',
   };
 }

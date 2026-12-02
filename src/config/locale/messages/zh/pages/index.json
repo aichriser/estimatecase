@@ -16,7 +16,7 @@
     "fields": {
       "tender": {
         "label": "招标文件",
-        "help": "文字版 PDF 或 UTF-8 TXT · 最大 4 MB"
+        "help": "文字版 PDF、Word DOCX 或 UTF-8 TXT · 最大 4 MB"
       },
       "catalog": {
         "label": "标准软件功能表",
@@ -35,12 +35,14 @@
       "review": "待确认"
     },
     "reasons": {
-      "sameText": "功能描述有明确的同文依据。",
+      "sameText": "功能表提供了同一功能的明确依据。",
       "scopeDiff": "找到相关功能，但描述的范围或条件不同。",
       "catalogDenies": "功能表明确标注当前不支持。",
       "noEntry": "上传的功能表中未找到对应条目。",
       "unclear": "招标条款留有未明确的要求。",
-      "multiple": "有多条相关功能，请确认适用条目。"
+      "multiple": "有多条相关功能，请确认适用条目。",
+      "thresholdMet": "标准留存期限满足招标要求。",
+      "thresholdGap": "标准留存期限低于招标要求。"
     },
     "tenderEvidence": "招标方原文",
     "catalogEvidence": "投标方功能原文",
@@ -50,9 +52,9 @@
     "noEvidence": "{file} · 暂无可引用的对应原文。",
     "errors": {
       "missing": "请选择非空的招标文件。",
-      "unsupported": "请选择文字版 PDF 或 UTF-8 TXT 文件。",
+      "unsupported": "请选择文字版 PDF、Word DOCX 或 UTF-8 TXT 文件。",
       "size": "上传内容过大，请拆分招标文件后重试。",
-      "unreadable": "无法读取有效文字，请上传文字版 PDF 或 UTF-8 TXT。",
+      "unreadable": "无法读取有效文字。扫描版 PDF 请先 OCR，旧版 Word 请另存为 DOCX。",
       "limit": "请拆分后上传，每次最多分析 30 页或 150 条需求。",
       "missingCatalog": "请选择非空的标准软件功能表。",
       "unsupportedCatalog": "请将标准软件功能表导出为 UTF-8 CSV。",
@@ -60,6 +62,34 @@
       "invalidCatalog": "请上传含「功能名称」「功能描述」两列的 UTF-8 CSV，填写 1–300 条完整记录。",
       "emptyRequirements": "未识别到明确要求，请尝试上传招标文件的技术要求章节。",
       "network": "本次比对未完成，请重试。"
+    },
+    "template": "下载 CSV 模板",
+    "templateFile": "标准软件功能表模板.csv",
+    "wordParagraph": "{file} · 提取第 {line} 段",
+    "pageLines": "{file} · 第 {page} 页，提取第 {line}–{endLine} 行",
+    "mandatory": "强制条款",
+    "recommendationTitle": "投标评审建议",
+    "effortTitle": "增量工时估算",
+    "estimatedHours": "有依据的工作合计 {min}–{max} 小时",
+    "hourRange": "{min}–{max} 小时",
+    "noEstimate": "暂无可引用的增量工时。",
+    "unestimated": "{count} 条差距缺少工时依据，需单独核价。待确认需求应先明确范围。",
+    "effortEvidence": "查看估算依据",
+    "effortReference": "{feature} · CSV 第 {row} 行 · 需求 {requirements} · {basis}",
+    "roles": {
+      "coordination": "交付与协调",
+      "development": "开发",
+      "testing": "测试"
+    },
+    "recommendations": {
+      "resolveMandatory": "优先确认强制条款差距。请负责人核对响应或替代方案，并在报价前明确验收范围和交付风险。",
+      "reviewGaps": "先确认待定事项，再为缺项和范围差异明确开发方案、工时依据及验收口径。",
+      "confirmScope": "识别出的条款均有对应依据。提交前复核原文、适用版本及验收条件。"
+    },
+    "catalogIssues": {
+      "incompleteRow": "CSV 第 {row} 行的列数有误，或缺少功能名称、功能描述。",
+      "duplicateId": "CSV 第 {row} 行的功能编号重复。请为每条功能使用唯一编号。",
+      "invalidEffort": "CSV 第 {row} 行的工时无效。请填写三个有效的最小/最大范围和估算依据，或全部留空。"
     }
   },
   "workflow": {

@@ -16,7 +16,7 @@
     "fields": {
       "tender": {
         "label": "Tender document",
-        "help": "Text PDF or UTF-8 TXT · Up to 4 MB"
+        "help": "Text PDF, Word DOCX, or UTF-8 TXT · Up to 4 MB"
       },
       "catalog": {
         "label": "Standard feature catalog",
@@ -35,12 +35,14 @@
       "review": "Needs confirmation"
     },
     "reasons": {
-      "sameText": "The catalog explicitly covers the same wording.",
+      "sameText": "The catalog provides explicit evidence for the same capability.",
       "scopeDiff": "Related functionality was found. The described scope differs.",
       "catalogDenies": "The catalog explicitly states that this is unsupported.",
       "noEntry": "No corresponding entry was found in the uploaded catalog.",
       "unclear": "The tender leaves the requirement open.",
-      "multiple": "Several catalog entries are relevant. Confirm which applies."
+      "multiple": "Several catalog entries are relevant. Confirm which applies.",
+      "thresholdMet": "The standard retention period meets the stated requirement.",
+      "thresholdGap": "The standard retention period falls short of the stated requirement."
     },
     "tenderEvidence": "Tender excerpt",
     "catalogEvidence": "Bidder’s catalog excerpt",
@@ -50,9 +52,9 @@
     "noEvidence": "{file} · No corresponding excerpt to cite.",
     "errors": {
       "missing": "Choose a non-empty tender document.",
-      "unsupported": "Choose a text PDF or UTF-8 TXT file.",
+      "unsupported": "Choose a text PDF, Word DOCX, or UTF-8 TXT file.",
       "size": "The upload is too large. Split the tender or use a smaller file.",
-      "unreadable": "No tender text could be read. Use a text PDF or UTF-8 TXT.",
+      "unreadable": "No tender text could be read. Run OCR on scanned PDFs and save legacy Word documents as DOCX.",
       "limit": "Try a shorter tender section, up to 30 pages or 150 requirements.",
       "missingCatalog": "Choose a non-empty standard feature catalog.",
       "unsupportedCatalog": "Export the standard feature catalog as UTF-8 CSV.",
@@ -60,6 +62,34 @@
       "invalidCatalog": "Use a UTF-8 CSV with name and description columns and 1–300 complete feature rows.",
       "emptyRequirements": "No explicit requirements found. Try uploading the technical requirements section.",
       "network": "Comparison could not finish. Please try again."
+    },
+    "template": "Download CSV template",
+    "templateFile": "standard-feature-template.csv",
+    "wordParagraph": "{file} · extracted paragraph {line}",
+    "pageLines": "{file} · page {page}, extracted lines {line}–{endLine}",
+    "mandatory": "Mandatory",
+    "recommendationTitle": "Bid review recommendation",
+    "effortTitle": "Incremental effort estimate",
+    "estimatedHours": "Supported estimate: {min}–{max} hours",
+    "hourRange": "{min}–{max} hours",
+    "noEstimate": "No incremental effort can be estimated from the supplied evidence.",
+    "unestimated": "{count} gap requirements need a separate estimate. Confirm open requirements before sizing them.",
+    "effortEvidence": "View estimate evidence",
+    "effortReference": "{feature} · CSV row {row} · requirements {requirements} · {basis}",
+    "roles": {
+      "coordination": "Delivery and coordination",
+      "development": "Development",
+      "testing": "Testing"
+    },
+    "recommendations": {
+      "resolveMandatory": "Resolve mandatory gaps first. Confirm how you can meet each requirement, agree on acceptance criteria, and assess delivery risks before quoting.",
+      "reviewGaps": "Clarify open requirements, then scope and estimate the gaps and agree on their acceptance criteria.",
+      "confirmScope": "The extracted requirements have supporting evidence. Confirm the source wording, product version, and acceptance criteria before submitting."
+    },
+    "catalogIssues": {
+      "incompleteRow": "CSV row {row} has the wrong number of columns or is missing the feature name or description.",
+      "duplicateId": "CSV row {row} repeats a feature ID. Use a unique ID for each feature.",
+      "invalidEffort": "CSV row {row} has invalid effort data. Fill in all three ranges and cite a basis, or leave all estimate fields empty."
     }
   },
   "workflow": {

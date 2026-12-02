@@ -1,11 +1,21 @@
 import { extractText, getDocumentProxy } from 'unpdf';
 
 import { maxBidBytes, maxBidPages } from './bid-analysis';
+import { type CatalogIssue } from './bid-comparison';
+import { readWordParagraphs } from './bid-word-server';
+
+type TenderDocument = {
+  pages: string[];
+  isPdf: boolean;
+  file: string;
+  kind?: 'word';
+};
 
 export class BidUploadError extends Error {
   constructor(
     public code: string,
-    public status: number
+    public status: number,
+    public detail?: { row: number; issue: CatalogIssue }
   ) {
     super(code);
   }
@@ -36,11 +46,15 @@ export async function readBidForm(request: Request, maxBytes: number) {
   }
 }
 
-export async function readTender(file: FormDataEntryValue | null) {
+export async function readTender(
+  file: FormDataEntryValue | null,
+  allowWord = false
+): Promise<TenderDocument> {
   if (!(file instanceof File) || !file.size)
     throw new BidUploadError('missing', 400);
   if (file.size > maxBidBytes) throw new BidUploadError('size', 413);
-  if (!/\.(pdf|txt)$/i.test(file.name))
+  const isWord = allowWord && /\.docx$/i.test(file.name);
+  if (!isWord && !/\.(pdf|txt)$/i.test(file.name))
     throw new BidUploadError('unsupported', 415);
 
   const isPdf = /\.pdf$/i.test(file.name);
@@ -54,6 +68,8 @@ export async function readTender(file: FormDataEntryValue | null) {
     } finally {
       await pdf.destroy();
     }
+  } else if (isWord) {
+    pages = [(await readWordParagraphs(data)).join('\n')];
   } else {
     pages = [new TextDecoder('utf-8', { fatal: true }).decode(data)];
   }
@@ -62,12 +78,20 @@ export async function readTender(file: FormDataEntryValue | null) {
   if (pages.reduce((total, page) => total + page.length, 0) > 40_000) {
     throw new BidUploadError('limit', 422);
   }
-  return { pages, isPdf, file: file.name };
+  return {
+    pages,
+    isPdf,
+    file: file.name,
+    kind: isWord ? ('word' as const) : undefined,
+  };
 }
 
 export function bidUploadErrorResponse(error: unknown) {
   if (error instanceof BidUploadError) {
-    return Response.json({ error: error.code }, { status: error.status });
+    return Response.json(
+      { error: error.code, ...error.detail },
+      { status: error.status }
+    );
   }
   return Response.json({ error: 'unreadable' }, { status: 422 });
 }

@@ -6,10 +6,14 @@ import { useLocale, useTranslations } from 'next-intl';
 
 import { maxBidBytes } from '@/shared/lib/bid-analysis';
 import {
+  catalogIssues,
   comparisonErrors,
   comparisonStatuses,
+  effortRoles,
+  getCatalogTemplate,
   getComparisonSample,
   maxCatalogBytes,
+  type CatalogIssue,
   type ComparisonError,
   type ComparisonItem,
   type ComparisonReport,
@@ -32,6 +36,10 @@ export function BidUpload() {
   const [files, setFiles] = useState<SelectedFiles>({});
   const [report, setReport] = useState<ComparisonReport>();
   const [error, setError] = useState<ComparisonError | 'network'>();
+  const [catalogIssue, setCatalogIssue] = useState<{
+    row: number;
+    issue: CatalogIssue;
+  }>();
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<ComparisonItem['status']>();
 
@@ -41,9 +49,9 @@ export function BidUpload() {
 
   function selectFile(slot: FileSlot, file: File) {
     setReport(undefined);
-    const validFormat = (slot === 'tender' ? /\.(pdf|txt)$/i : /\.csv$/i).test(
-      file.name
-    );
+    const validFormat = (
+      slot === 'tender' ? /\.(pdf|docx|txt)$/i : /\.csv$/i
+    ).test(file.name);
     const limit = slot === 'tender' ? maxBidBytes : maxCatalogBytes;
     let validation: ComparisonError | undefined;
     if (!validFormat)
@@ -53,6 +61,7 @@ export function BidUpload() {
     else if (file.size > limit)
       validation = slot === 'tender' ? 'size' : 'catalogSize';
     setError(validation);
+    setCatalogIssue(undefined);
     setFiles((current) => ({
       ...current,
       [slot]: validation ? undefined : file,
@@ -82,6 +91,7 @@ export function BidUpload() {
   async function compare(tender: File, catalog: File) {
     setReport(undefined);
     setError(undefined);
+    setCatalogIssue(undefined);
     setFilter(undefined);
     setLoading(true);
     const body = new FormData();
@@ -95,10 +105,16 @@ export function BidUpload() {
       });
       const payload = await response.json();
       if (response.ok) setReport(payload);
-      else
+      else {
         setError(
           comparisonErrors.includes(payload.error) ? payload.error : 'network'
         );
+        if (
+          catalogIssues.includes(payload.issue) &&
+          Number.isInteger(payload.row)
+        )
+          setCatalogIssue({ issue: payload.issue, row: payload.row });
+      }
     } catch {
       setError('network');
     } finally {
@@ -142,7 +158,7 @@ export function BidUpload() {
                     <input
                       id={`bid-${slot}`}
                       type="file"
-                      accept={slot === 'tender' ? '.pdf,.txt' : '.csv'}
+                      accept={slot === 'tender' ? '.pdf,.docx,.txt' : '.csv'}
                       aria-describedby={`bid-${slot}-help`}
                       className="peer sr-only"
                       disabled={loading}
@@ -162,6 +178,15 @@ export function BidUpload() {
                   >
                     {t(`fields.${slot}.help`)}
                   </p>
+                  {slot === 'catalog' && (
+                    <a
+                      className="mt-2 inline-flex min-h-8 items-center text-xs font-semibold text-teal-800 underline dark:text-teal-300"
+                      href={`data:text/csv;charset=utf-8,${encodeURIComponent('\uFEFF' + getCatalogTemplate(locale) + '\r\n')}`}
+                      download={t('templateFile')}
+                    >
+                      {t('template')}
+                    </a>
+                  )}
                   {files[slot] && (
                     <p
                       aria-live="polite"
@@ -176,7 +201,11 @@ export function BidUpload() {
           </div>
           {error && (
             <p role="alert" className="text-sm text-red-700 dark:text-red-300">
-              {t(`errors.${error}`)}
+              {catalogIssue
+                ? t(`catalogIssues.${catalogIssue.issue}`, {
+                    row: catalogIssue.row,
+                  })
+                : t(`errors.${error}`)}
             </p>
           )}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
@@ -223,6 +252,62 @@ export function BidUpload() {
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
             {t('reviewNote')}
           </p>
+          <div className="mt-5 grid gap-3 lg:grid-cols-2">
+            <div className="rounded-xl border p-4">
+              <h3 className="font-semibold">{t('recommendationTitle')}</h3>
+              <p className="mt-2 text-sm">
+                {t(`recommendations.${report.recommendation}`)}
+              </p>
+            </div>
+            <div className="rounded-xl border p-4">
+              <h3 className="font-semibold">{t('effortTitle')}</h3>
+              <p className="mt-2 text-sm">
+                {report.effort.items.length
+                  ? t('estimatedHours', report.effort.total)
+                  : t('noEstimate')}
+              </p>
+              {report.effort.items.length > 0 && (
+                <dl className="mt-2 grid grid-cols-3 gap-2 text-xs">
+                  {effortRoles.map((role) => (
+                    <div key={role}>
+                      <dt>{t(`roles.${role}`)}</dt>
+                      <dd className="font-semibold">
+                        {t('hourRange', report.effort.roles[role])}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              {report.effort.unestimated > 0 && (
+                <p className="mt-2 text-xs">
+                  {t('unestimated', { count: report.effort.unestimated })}
+                </p>
+              )}
+              {report.effort.items.length > 0 && (
+                <details className="mt-2 text-xs">
+                  <summary className="cursor-pointer">
+                    {t('effortEvidence')}
+                  </summary>
+                  <ul className="mt-2 space-y-2">
+                    {report.effort.items.map(
+                      ({ feature, basis, requirementNumbers }) => (
+                        <li key={feature.row} className="wrap-anywhere">
+                          {t('effortReference', {
+                            feature: feature.name,
+                            row: feature.row,
+                            requirements: requirementNumbers
+                              .map((number) => `#${number}`)
+                              .join(', '),
+                            basis,
+                          })}
+                        </li>
+                      )
+                    )}
+                  </ul>
+                </details>
+              )}
+            </div>
+          </div>
           <div
             aria-label={t('filter')}
             role="group"
@@ -253,65 +338,83 @@ export function BidUpload() {
             ))}
           </div>
           <ol className="mt-3 divide-y divide-slate-200 dark:divide-slate-700">
-            {report.requirements
-              .filter((item) => !filter || item.status === filter)
-              .map(({ source, status, reason, candidates }, index) => (
-                <li key={index} className="space-y-3 py-4">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`rounded px-2 py-1 text-xs font-semibold ${statusColors[status]}`}
-                    >
-                      {t(`statuses.${status}`)}
-                    </span>
-                    <span className="text-sm text-slate-600 dark:text-slate-300">
-                      {t(`reasons.${reason}`)}
-                    </span>
-                  </div>
-                  <div className="grid gap-4 text-sm md:grid-cols-2">
-                    <div className="min-w-0">
-                      <p className="font-semibold">{t('tenderEvidence')}</p>
-                      <p className="mt-1 wrap-anywhere">{source.excerpt}</p>
-                      <p className="mt-1 text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
-                        {source.page
-                          ? t('pageLine', {
-                              file: source.file,
-                              page: source.page,
-                              line: source.line,
-                            })
-                          : t('line', { file: source.file, line: source.line })}
-                      </p>
-                    </div>
-                    <div className="min-w-0">
-                      <p className="font-semibold">{t('catalogEvidence')}</p>
-                      {candidates.length ? (
-                        <ul className="mt-1 space-y-2">
-                          {candidates.map((candidate) => (
-                            <li key={candidate.row}>
-                              <p className="font-medium wrap-anywhere">
-                                {candidate.id && `${candidate.id} · `}
-                                {candidate.name}
-                              </p>
-                              <p className="wrap-anywhere whitespace-pre-line">
-                                {candidate.description}
-                              </p>
-                              <p className="mt-1 text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
-                                {t('catalogRow', {
-                                  file: report.catalogFile,
-                                  row: candidate.row,
-                                })}
-                              </p>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="mt-1 wrap-anywhere text-slate-600 dark:text-slate-300">
-                          {t('noEvidence', { file: report.catalogFile })}
-                        </p>
+            {report.requirements.map(
+              ({ source, status, reason, candidates, mandatory }, index) =>
+                (!filter || status === filter) && (
+                  <li key={index} className="space-y-3 py-4">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs tabular-nums">#{index + 1}</span>
+                      {mandatory && (
+                        <span className="text-xs font-semibold">
+                          {t('mandatory')}
+                        </span>
                       )}
+                      <span
+                        className={`rounded px-2 py-1 text-xs font-semibold ${statusColors[status]}`}
+                      >
+                        {t(`statuses.${status}`)}
+                      </span>
+                      <span className="text-sm text-slate-600 dark:text-slate-300">
+                        {t(`reasons.${reason}`)}
+                      </span>
                     </div>
-                  </div>
-                </li>
-              ))}
+                    <div className="grid gap-4 text-sm md:grid-cols-2">
+                      <div className="min-w-0">
+                        <p className="font-semibold">{t('tenderEvidence')}</p>
+                        <p className="mt-1 wrap-anywhere whitespace-pre-line">
+                          {source.excerpt}
+                        </p>
+                        <p className="mt-1 text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
+                          {source.kind === 'word'
+                            ? t('wordParagraph', {
+                                file: source.file,
+                                line: source.line,
+                              })
+                            : source.page
+                              ? t(source.endLine ? 'pageLines' : 'pageLine', {
+                                  file: source.file,
+                                  page: source.page,
+                                  line: source.line,
+                                  endLine: source.endLine ?? source.line,
+                                })
+                              : t('line', {
+                                  file: source.file,
+                                  line: source.line,
+                                })}
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold">{t('catalogEvidence')}</p>
+                        {candidates.length ? (
+                          <ul className="mt-1 space-y-2">
+                            {candidates.map((candidate) => (
+                              <li key={candidate.row}>
+                                <p className="font-medium wrap-anywhere">
+                                  {candidate.id && `${candidate.id} · `}
+                                  {candidate.name}
+                                </p>
+                                <p className="wrap-anywhere whitespace-pre-line">
+                                  {candidate.description}
+                                </p>
+                                <p className="mt-1 text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
+                                  {t('catalogRow', {
+                                    file: report.catalogFile,
+                                    row: candidate.row,
+                                  })}
+                                </p>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="mt-1 wrap-anywhere text-slate-600 dark:text-slate-300">
+                            {t('noEvidence', { file: report.catalogFile })}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  </li>
+                )
+            )}
           </ol>
           {filter &&
             !report.requirements.some((item) => item.status === filter) && (
