@@ -121,14 +121,14 @@ test('both homepages show the localized upload entry and product metadata', asyn
       'See the feature gaps before you bid',
       'Analyze tender',
       'All rights reserved',
-      'Bank fraud prevention',
+      'Credit application fraud prevention',
     ],
     [
       '/zh',
       '标书值不值得投，先看功能差距',
       '分析标书',
       '保留所有权利',
-      '银行反欺诈',
+      '银行授信反欺诈',
     ],
   ]) {
     const response = await fetch(baseUrl + path);

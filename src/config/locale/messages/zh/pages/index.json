@@ -6,13 +6,13 @@
   },
   "upload": {
     "title": "比对招标需求",
-    "subtitle": "上传标书与标准功能表，可附上客户访谈纪要，也可以试用银行反欺诈样例。",
+    "subtitle": "上传标书与标准功能表，可附上客户访谈纪要，也可以试用银行授信反欺诈样例。",
     "choose": "选择文件",
     "submit": "分析标书",
     "loading": "正在比对文件…",
     "sample": "运行样例比对",
-    "sampleTender": "银行反欺诈招标需求.txt",
-    "sampleCatalog": "银行反欺诈标准功能.csv",
+    "sampleTender": "银行授信反欺诈招标需求.txt",
+    "sampleCatalog": "银行授信反欺诈标准功能.csv",
     "fields": {
       "tender": {
         "label": "招标文件",
@@ -105,7 +105,7 @@
     "ocrNote": "第 {pages} 页使用了扫描识别。请回到原 PDF 核对条款、数字和单位。",
     "ocrUnreadablePages": "第 {pages} 页未识别出有效文字，请人工核对这些页面。",
     "ocrSource": "OCR 识别",
-    "sampleInterview": "银行反欺诈访谈纪要.txt",
+    "sampleInterview": "银行授信反欺诈访谈纪要.txt",
     "removeInterview": "移除访谈文件",
     "interviewTitle": "访谈材料与风险提醒",
     "interviewNote": "请核实可能的冲突与交付风险。访谈内容单独比对，标书范围和估算以原报告为准。",
@@ -135,8 +135,8 @@
     }
   },
   "proof": {
-    "title": "银行反欺诈｜比对样例",
-    "retention": "样例审计日志保留时间对比",
+    "title": "银行授信反欺诈｜比对样例",
+    "retention": "样例授信反欺诈决策日志留存对比",
     "required": "招标要求",
     "standard": "标准功能",
     "days": "{count} 天"

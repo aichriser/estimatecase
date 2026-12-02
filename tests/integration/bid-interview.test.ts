@@ -17,9 +17,11 @@ async function compare(interview?: File, sample = getComparisonSample('zh')) {
   );
 }
 
-test('bank fraud sample uses four outcomes and separates sourced interview issues', async () => {
+test('bank credit application fraud sample uses four outcomes and separates sourced interview issues', async () => {
   const sample = getComparisonSample('zh');
-  assert.match(sample.tender, /实时交易拦截/);
+  assert.match(sample.tender, /授信申请身份欺诈核验/);
+  assert.match(sample.catalog, /授信反欺诈决策日志导出/);
+  assert.match(sample.interview, /脱敏授信申请样本/);
   const response = await compare(new File([sample.interview], 'interview.txt'));
   assert.equal(response.status, 200);
   const report = await response.json();
@@ -75,8 +77,11 @@ test('opposed support on a named capability is distinct from general evidence ga
   assert.equal(effort.unestimated, 0);
 });
 
-test('English demo yields the same interview alerts as the Chinese demo', async () => {
+test('English credit application fraud demo yields the same interview alerts', async () => {
   const sample = getComparisonSample('en');
+  assert.match(sample.tender, /credit application identity fraud screening/);
+  assert.match(sample.catalog, /Credit fraud decision log export/);
+  assert.match(sample.interview, /anonymized credit application samples/);
   const response = await compare(
     new File([sample.interview], 'interview.txt'),
     sample
@@ -97,7 +102,7 @@ test('recognizes a denial with a subject and ignores explicitly cleared schedule
   const response = await compare(
     new File(
       [
-        'The system does not support real-time transaction blocking.\nThe change does not affect the schedule.',
+        'The system does not support credit application identity fraud screening.\nThe change does not affect the schedule.',
       ],
       'interview.txt'
     ),

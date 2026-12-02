@@ -118,43 +118,43 @@ export function getComparisonSample(locale: string) {
   if (locale === 'zh') {
     return {
       tender: [
-        '系统应支持实时交易拦截。',
-        '系统应支持审计日志导出，且保留至少365天。',
-        '系统应支持跨账户团伙识别。',
-        '系统应按需对接银行核心系统。',
+        '系统应支持授信申请身份欺诈核验。',
+        '系统应支持授信反欺诈决策日志导出，且保留至少365天。',
+        '系统应支持跨授信申请团伙识别。',
+        '系统应按需对接授信审批系统。',
       ].join('\n'),
       catalog: [
         getCatalogTemplate('zh'),
-        'FRD-01,实时交易拦截,支持实时交易拦截。,,,,,,,,',
-        'FRD-02,审计日志导出,支持审计日志导出，保留90天。,,2,4,8,16,3,6,样例依据：审计日志留存扩容',
-        'FRD-03,跨账户团伙识别,不支持跨账户团伙识别。,,,,,,,,',
+        'FRD-01,授信申请身份欺诈核验,支持授信申请身份欺诈核验。,,,,,,,,',
+        'FRD-02,授信反欺诈决策日志导出,支持授信反欺诈决策日志导出，保留90天。,,2,4,8,16,3,6,样例依据：授信反欺诈决策日志留存扩容',
+        'FRD-03,跨授信申请团伙识别,不支持跨授信申请团伙识别。,,,,,,,,',
       ].join('\n'),
       interview: [
-        '系统支持审计日志导出，保留180天。',
-        '尚未提供脱敏交易样本。',
-        '银行核心系统对接接口待确认。',
-        '测试环境开通延期两周，影响上线。',
+        '系统支持授信反欺诈决策日志导出，保留180天。',
+        '尚未提供脱敏授信申请样本。',
+        '授信审批系统对接接口待确认。',
+        '授信审批联调环境开通延期两周，影响上线。',
       ].join('\n'),
     };
   }
   return {
     tender: [
-      'The system must support real-time transaction blocking.',
-      'The system must support audit log export and retain logs for at least 365 days.',
-      'The system must support cross-account fraud ring detection.',
-      'The system must integrate with the core banking platform as needed.',
+      'The system must support credit application identity fraud screening.',
+      'The system must support credit fraud decision log export and retain logs for at least 365 days.',
+      'The system must support fraud ring detection across credit applications.',
+      'The system must integrate with the credit approval system as needed.',
     ].join('\n'),
     catalog: [
       getCatalogTemplate('en'),
-      'FRD-01,Real-time transaction blocking,Supports real-time transaction blocking.,,,,,,,,',
-      'FRD-02,Audit log export,Supports audit log export with 90-day retention.,,2,4,8,16,3,6,Example basis: extending audit log retention',
-      'FRD-03,Cross-account fraud ring detection,Does not support cross-account fraud ring detection.,,,,,,,,',
+      'FRD-01,Credit application identity fraud screening,Supports credit application identity fraud screening.,,,,,,,,',
+      'FRD-02,Credit fraud decision log export,Supports credit fraud decision log export with 90-day retention.,,2,4,8,16,3,6,Example basis: extending credit fraud decision log retention',
+      'FRD-03,Fraud ring detection across credit applications,Does not support fraud ring detection across credit applications.,,,,,,,,',
     ].join('\n'),
     interview: [
-      'The system supports audit log export with 180-day retention.',
-      'Missing anonymized transaction samples.',
-      'The core banking interface is unconfirmed.',
-      'The test environment is delayed by two weeks.',
+      'The system supports credit fraud decision log export with 180-day retention.',
+      'Missing anonymized credit application samples.',
+      'The credit approval API is unconfirmed.',
+      'The credit approval integration environment is delayed by two weeks.',
     ].join('\n'),
   };
 }

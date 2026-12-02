@@ -6,13 +6,13 @@
   },
   "upload": {
     "title": "Compare tender requirements",
-    "subtitle": "Upload a tender and feature catalog, add interview notes if available, or try the bank fraud prevention sample.",
+    "subtitle": "Upload a tender and feature catalog, add interview notes if available, or try the credit application fraud prevention sample.",
     "choose": "Choose file",
     "submit": "Analyze tender",
     "loading": "Comparing documents…",
     "sample": "Run sample comparison",
-    "sampleTender": "Bank fraud prevention tender.txt",
-    "sampleCatalog": "Bank fraud prevention features.csv",
+    "sampleTender": "Credit application fraud prevention tender.txt",
+    "sampleCatalog": "Credit application fraud prevention features.csv",
     "fields": {
       "tender": {
         "label": "Tender document",
@@ -105,7 +105,7 @@
     "ocrNote": "OCR was used on pages {pages}. Check clauses, numbers, and units against the original PDF.",
     "ocrUnreadablePages": "No usable text was recognized on pages {pages}. Review these pages manually.",
     "ocrSource": "OCR",
-    "sampleInterview": "Bank fraud prevention interview.txt",
+    "sampleInterview": "Credit application fraud prevention interview.txt",
     "removeInterview": "Remove interview file",
     "interviewTitle": "Interview evidence and risks",
     "interviewNote": "Verify potential discrepancies and delivery risks. Interview notes are reviewed separately from the tender scope and estimate.",
@@ -135,8 +135,8 @@
     }
   },
   "proof": {
-    "title": "Sample comparison · Bank fraud prevention",
-    "retention": "Sample audit log retention comparison",
+    "title": "Sample comparison · Credit application fraud prevention",
+    "retention": "Sample credit fraud decision log retention comparison",
     "required": "Tender requires",
     "standard": "Catalog supports",
     "days": "{count} days"
