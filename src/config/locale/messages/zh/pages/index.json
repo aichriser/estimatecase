@@ -6,13 +6,13 @@
   },
   "upload": {
     "title": "比对招标需求",
-    "subtitle": "上传两份文件，或使用高校电子签章样例。",
+    "subtitle": "上传标书与标准功能表，可附上客户访谈纪要，也可以试用银行反欺诈样例。",
     "choose": "选择文件",
     "submit": "分析标书",
     "loading": "正在比对文件…",
     "sample": "运行样例比对",
-    "sampleTender": "高校电子签章招标需求.txt",
-    "sampleCatalog": "高校电子签章标准功能.csv",
+    "sampleTender": "银行反欺诈招标需求.txt",
+    "sampleCatalog": "银行反欺诈标准功能.csv",
     "fields": {
       "tender": {
         "label": "招标文件",
@@ -21,6 +21,10 @@
       "catalog": {
         "label": "标准软件功能表",
         "help": "UTF-8 CSV · 须有功能名称、功能描述 · 最大 256 KB"
+      },
+      "interview": {
+        "label": "客户访谈（选填）",
+        "help": "纪要或补充沟通记录 · UTF-8 TXT · 最大 64 KB"
       }
     },
     "results": "核心需求比对结果",
@@ -65,7 +69,10 @@
       "ocrLimit": "每份文件最多识别 4 个扫描页。请拆分 PDF 或仅上传技术要求章节。",
       "ocrFailed": "扫描识别未完成。请重试或减少扫描页数。",
       "ocrBusy": "扫描识别正在处理另一份文件，请稍后重试。",
-      "ocrUnreadable": "扫描页未识别出有效文字。请使用清晰、方向正确的扫描件。"
+      "ocrUnreadable": "扫描页未识别出有效文字。请使用清晰、方向正确的扫描件。",
+      "unsupportedInterview": "访谈文件仅支持 UTF-8 TXT。",
+      "interviewSize": "访谈文件超过 64 KB，请截取相关部分。",
+      "invalidInterview": "请选择含有效文字的 UTF-8 TXT。"
     },
     "template": "下载 CSV 模板",
     "templateFile": "标准软件功能表模板.csv",
@@ -97,7 +104,19 @@
     },
     "ocrNote": "第 {pages} 页使用了扫描识别。请回到原 PDF 核对条款、数字和单位。",
     "ocrUnreadablePages": "第 {pages} 页未识别出有效文字，请人工核对这些页面。",
-    "ocrSource": "OCR 识别"
+    "ocrSource": "OCR 识别",
+    "sampleInterview": "银行反欺诈访谈纪要.txt",
+    "removeInterview": "移除访谈文件",
+    "interviewTitle": "访谈材料与风险提醒",
+    "interviewNote": "请核实可能的冲突与交付风险。访谈内容单独比对，标书范围和估算以原报告为准。",
+    "noInterviewAlerts": "访谈原文中暂无可识别的冲突或风险提示。",
+    "interviewMatches": "展开访谈需求比对（{count} 条）",
+    "interviewAlerts": {
+      "conflict": "与标书冲突",
+      "missingMaterial": "资料待补充",
+      "unconfirmedInterface": "接口待确认",
+      "schedule": "可能影响工期"
+    }
   },
   "workflow": {
     "title": "让投标评审更快达成共识",
@@ -116,7 +135,7 @@
     }
   },
   "proof": {
-    "title": "高校电子签章｜比对样例",
+    "title": "银行反欺诈｜比对样例",
     "retention": "样例审计日志保留时间对比",
     "required": "招标要求",
     "standard": "标准功能",
@@ -124,10 +143,16 @@
   },
   "trial": {
     "title": "用一份真实标书验证产品适配度",
-    "description": "上传招标文件和标准软件功能表，查看覆盖、差距和待确认事项。手头没有文件时，可以直接运行样例。"
+    "description": "上传招标文件和标准功能表。附上访谈纪要，可在同一份报告里查看资料缺口、接口待确认事项和交付风险。"
   },
   "teams": {
     "title": "适用软件投标与售前团队",
     "description": "适合已有标准产品、需要反复评估不同招标项目的团队。用同一份标准功能表逐份核对标书，给投标决策、交付评估和客户沟通一份可复查的底稿。"
+  },
+  "flow": {
+    "tender": "招标文件",
+    "catalog": "标准功能表",
+    "interview": "客户访谈",
+    "report": "评审报告"
   }
 }

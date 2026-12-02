@@ -307,7 +307,8 @@ function summarizeEffort(
 
 export function compareTender(
   tender: Awaited<ReturnType<typeof readTender>>,
-  catalog: Awaited<ReturnType<typeof readCatalog>>
+  catalog: Awaited<ReturnType<typeof readCatalog>>,
+  allowEmpty = false
 ): ComparisonReport {
   const features = catalog.features.map((feature) => {
     const name = normalize(feature.name.trim());
@@ -330,7 +331,8 @@ export function compareTender(
     tender,
     new Set(features.flatMap(({ names }) => names))
   );
-  if (!requirements.length) throw new BidUploadError('emptyRequirements', 422);
+  if (!requirements.length && !allowEmpty)
+    throw new BidUploadError('emptyRequirements', 422);
   if (requirements.length > 150) throw new BidUploadError('limit', 422);
 
   const results = requirements
@@ -419,5 +421,99 @@ export function compareTender(
           results.some((item) => item.status !== 'match')
         ? 'reviewGaps'
         : 'confirmScope',
+  };
+}
+
+const interviewSignals = {
+  missingMaterial:
+    /(?:缺少|缺失|尚未提供|未提供|待提供|待补充|需补充).{0,20}(?:资料|文档|材料|字典|样例|样本|清单)|(?:资料|文档|材料|字典|样例|样本|清单).{0,12}(?:缺失|待提供|未提供|待补充|尚未收到)|\b(?:missing|awaiting|not yet provided)\b.{0,32}\b(?:documents?|samples?|specifications?|dictionary|materials?)\b/iu,
+  unconfirmedInterface:
+    /(?:接口|API|对接).{0,18}(?:待确认|未确认|待定|未定|尚未确定)|(?:待确认|未确认).{0,12}(?:接口|API|对接)|\b(?:api|interface|integration)\b.{0,32}\b(?:unconfirmed|pending|not confirmed|to be confirmed)\b/iu,
+  schedule:
+    /(?:延期|推迟|影响工期|影响上线|工期待定|工期未定|上线日期待定|延长工期)|\b(?:schedule impact|delivery delay|delayed|postponed|affect(?:s)? the schedule|timeline (?:is )?at risk)\b/iu,
+};
+const interviewDenial =
+  /^(?:(?:(?:系统|平台|软件|方案)\s*)?(?:暂不支持|明确不支持|目前不支持|不支持|不提供|无法支持)|(?:(?:the )?(?:system|platform|software|solution)\s+)?(?:does not support|cannot support|will not support)\s+)/iu;
+const clearedSchedule =
+  /(?:不影响工期|不影响上线|不会延期|无需延期)|\b(?:does not|will not|won't) (?:affect the schedule|delay delivery)\b|\bno (?:schedule impact|delivery delay)\b/iu;
+
+export function reviewInterview(
+  document: Awaited<ReturnType<typeof readTender>>,
+  catalog: Awaited<ReturnType<typeof readCatalog>>,
+  tenderItems: ComparisonItem[]
+): NonNullable<ComparisonReport['interview']> {
+  const scope = (text: string) => normalize(text).split(/[,，]/u)[0];
+  const targets = tenderItems.map(({ source, candidates }) => ({
+    source,
+    claim: normalize(source.excerpt),
+    names: candidates
+      .flatMap(({ name, aliases }) => [name, ...(aliases ?? [])])
+      .map(normalize)
+      .filter((name) => name.length >= 2),
+  }));
+  const alerts: NonNullable<ComparisonReport['interview']>['alerts'] = [];
+  const rows = document.pages[0].split(/\r\n|\r|\n/u);
+  for (const [index, row] of rows.entries()) {
+    for (const excerpt of (row.match(statement) ?? []).map((part) =>
+      part.trim()
+    )) {
+      const content = excerpt
+        .replace(enumeration, '')
+        .replace(/^(?:访谈[：:]|interview:\s*)/iu, '')
+        .trim();
+      const claim = normalize(content);
+      const refusal = interviewDenial.test(content);
+      const deniedScope = scope(content.replace(interviewDenial, ''));
+      const offered = retention(claim);
+      const related = targets.filter(
+        ({ claim: target, names }) =>
+          (refusal && scope(target) === deniedScope) ||
+          (offered && retention(target)?.scope === offered.scope) ||
+          names.some((name) => claim.includes(name) && target.includes(name))
+      );
+      const interview = {
+        file: document.file,
+        line: index + 1,
+        page: null,
+        excerpt,
+      };
+      const conflicts = related.filter(({ claim: target }) => {
+        if (vague.test(content)) return false;
+        if (
+          refusal &&
+          deniedScope === (retention(target)?.scope ?? scope(target))
+        )
+          return true;
+        const required = retention(target);
+        return (
+          offered &&
+          required?.minimum &&
+          required.scope === offered.scope &&
+          !offered.minimum &&
+          offered.days < required.days
+        );
+      });
+      for (const { source: tender } of conflicts)
+        alerts.push({ type: 'conflict', interview, tender });
+      for (const type of Object.keys(
+        interviewSignals
+      ) as (keyof typeof interviewSignals)[]) {
+        if (
+          interviewSignals[type].test(content) &&
+          (type !== 'schedule' || !clearedSchedule.test(content))
+        )
+          alerts.push({
+            type,
+            interview,
+            ...(related.length === 1 ? { tender: related[0].source } : {}),
+          });
+      }
+      if (alerts.length > 150) throw new BidUploadError('limit', 422);
+    }
+  }
+  return {
+    file: document.file,
+    requirements: compareTender(document, catalog, true).requirements,
+    alerts,
   };
 }

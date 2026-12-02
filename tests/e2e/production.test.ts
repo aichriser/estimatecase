@@ -115,14 +115,21 @@ test('the public configuration endpoint is available without a database', async 
 });
 
 test('both homepages show the localized upload entry and product metadata', async () => {
-  for (const [path, heading, action, footer] of [
+  for (const [path, heading, action, footer, sample] of [
     [
       '/',
       'See the feature gaps before you bid',
       'Analyze tender',
       'All rights reserved',
+      'Bank fraud prevention',
     ],
-    ['/zh', '标书值不值得投，先看功能差距', '分析标书', '保留所有权利'],
+    [
+      '/zh',
+      '标书值不值得投，先看功能差距',
+      '分析标书',
+      '保留所有权利',
+      '银行反欺诈',
+    ],
   ]) {
     const response = await fetch(baseUrl + path);
     assert.equal(response.status, 200);
@@ -140,7 +147,10 @@ test('both homepages show the localized upload entry and product metadata', asyn
     assert.match(html, /href="#analyze"/);
     assert.ok(html.includes('365'));
     assert.ok(html.includes('90'));
-    assert.equal(html.match(/<input[^>]+type="file"/g)?.length, 2);
+    assert.equal(html.match(/<input[^>]+type="file"/g)?.length, 3);
+    assert.match(html, /<input[^>]+id="bid-interview"[^>]+accept="\.txt"/);
+    assert.ok(html.includes(sample));
+    assert.match(html, /<svg[^>]+viewBox="0 0 480 228"/);
     assert.match(html, /<meta property="og:site_name" content="EstimateCase"/);
     assert.doesNotMatch(
       html,

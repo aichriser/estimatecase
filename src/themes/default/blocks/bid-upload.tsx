@@ -1,7 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowRight, FileText, LoaderCircle, Table2 } from 'lucide-react';
+import {
+  ArrowRight,
+  FileText,
+  LoaderCircle,
+  MessagesSquare,
+  Table2,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 import { maxBidBytes } from '@/shared/lib/bid-analysis';
@@ -13,10 +19,12 @@ import {
   getCatalogTemplate,
   getComparisonSample,
   maxCatalogBytes,
+  maxInterviewBytes,
   type CatalogIssue,
   type ComparisonError,
   type ComparisonItem,
   type ComparisonReport,
+  type TenderSource,
 } from '@/shared/lib/bid-comparison';
 
 const statusColors: Record<ComparisonItem['status'], string> = {
@@ -26,8 +34,31 @@ const statusColors: Record<ComparisonItem['status'], string> = {
   review: 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-200',
 };
 
-type FileSlot = 'tender' | 'catalog';
+type FileSlot = 'tender' | 'catalog' | 'interview';
 type SelectedFiles = Partial<Record<FileSlot, File>>;
+const uploadFields = {
+  tender: {
+    Icon: FileText,
+    accept: '.pdf,.docx,.txt',
+    format: /\.(pdf|docx|txt)$/i,
+    limit: maxBidBytes,
+    errors: ['unsupported', 'missing', 'size'],
+  },
+  catalog: {
+    Icon: Table2,
+    accept: '.csv',
+    format: /\.csv$/i,
+    limit: maxCatalogBytes,
+    errors: ['unsupportedCatalog', 'missingCatalog', 'catalogSize'],
+  },
+  interview: {
+    Icon: MessagesSquare,
+    accept: '.txt',
+    format: /\.txt$/i,
+    limit: maxInterviewBytes,
+    errors: ['unsupportedInterview', 'invalidInterview', 'interviewSize'],
+  },
+} as const;
 
 export function BidUpload() {
   const t = useTranslations('pages.index.upload');
@@ -47,19 +78,24 @@ export function BidUpload() {
     if (report) heading.current?.focus();
   }, [report]);
 
+  function sourceLocation({ file, page, line, endLine, kind }: TenderSource) {
+    if (page)
+      return t(endLine ? 'pageLines' : 'pageLine', {
+        file,
+        page,
+        line,
+        endLine: endLine ?? line,
+      });
+    return t(kind === 'word' ? 'wordParagraph' : 'line', { file, line });
+  }
+
   function selectFile(slot: FileSlot, file: File) {
     setReport(undefined);
-    const validFormat = (
-      slot === 'tender' ? /\.(pdf|docx|txt)$/i : /\.csv$/i
-    ).test(file.name);
-    const limit = slot === 'tender' ? maxBidBytes : maxCatalogBytes;
+    const { format, limit, errors } = uploadFields[slot];
     let validation: ComparisonError | undefined;
-    if (!validFormat)
-      validation = slot === 'tender' ? 'unsupported' : 'unsupportedCatalog';
-    else if (!file.size)
-      validation = slot === 'tender' ? 'missing' : 'missingCatalog';
-    else if (file.size > limit)
-      validation = slot === 'tender' ? 'size' : 'catalogSize';
+    if (!format.test(file.name)) validation = errors[0];
+    else if (!file.size) validation = errors[1];
+    else if (file.size > limit) validation = errors[2];
     setError(validation);
     setCatalogIssue(undefined);
     setFiles((current) => ({
@@ -77,18 +113,21 @@ export function BidUpload() {
       catalog: new File([sample.catalog], t('sampleCatalog'), {
         type: 'text/csv',
       }),
+      interview: new File([sample.interview], t('sampleInterview'), {
+        type: 'text/plain',
+      }),
     };
     setFiles(selections);
-    void compare(selections.tender, selections.catalog);
+    void compare(selections.tender, selections.catalog, selections.interview);
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!files.tender || !files.catalog || loading) return;
-    void compare(files.tender, files.catalog);
+    void compare(files.tender, files.catalog, files.interview);
   }
 
-  async function compare(tender: File, catalog: File) {
+  async function compare(tender: File, catalog: File, interview?: File) {
     setReport(undefined);
     setError(undefined);
     setCatalogIssue(undefined);
@@ -97,6 +136,7 @@ export function BidUpload() {
     const body = new FormData();
     body.set('file', tender);
     body.set('catalog', catalog);
+    if (interview) body.set('interview', interview);
     try {
       const response = await fetch('/api/bid-comparison', {
         method: 'POST',
@@ -132,9 +172,9 @@ export function BidUpload() {
               {t('subtitle')}
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {(['tender', 'catalog'] as const).map((slot) => {
-              const Icon = slot === 'tender' ? FileText : Table2;
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {(['tender', 'catalog', 'interview'] as const).map((slot) => {
+              const { Icon, accept } = uploadFields[slot];
               return (
                 <div
                   key={slot}
@@ -158,7 +198,7 @@ export function BidUpload() {
                     <input
                       id={`bid-${slot}`}
                       type="file"
-                      accept={slot === 'tender' ? '.pdf,.docx,.txt' : '.csv'}
+                      accept={accept}
                       aria-describedby={`bid-${slot}-help`}
                       className="peer sr-only"
                       disabled={loading}
@@ -194,6 +234,23 @@ export function BidUpload() {
                     >
                       {files[slot].name}
                     </p>
+                  )}
+                  {slot === 'interview' && files.interview && (
+                    <button
+                      type="button"
+                      disabled={loading}
+                      className="mt-2 text-xs underline"
+                      onClick={() => {
+                        setFiles((current) => ({
+                          ...current,
+                          interview: undefined,
+                        }));
+                        setReport(undefined);
+                        setError(undefined);
+                      }}
+                    >
+                      {t('removeInterview')}
+                    </button>
                   )}
                 </div>
               );
@@ -267,6 +324,87 @@ export function BidUpload() {
               })}
             </p>
           ) : null}
+          {report.interview && (
+            <section
+              aria-labelledby="interview-review"
+              className="mt-5 rounded-xl border border-amber-300/60 bg-amber-50/60 p-4 sm:p-5 dark:border-amber-900 dark:bg-amber-950/25"
+            >
+              <h3 id="interview-review" className="font-semibold">
+                {t('interviewTitle')}
+              </h3>
+              <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+                {t('interviewNote')}
+              </p>
+              {report.interview.alerts.length ? (
+                <ul className="mt-3 divide-y divide-amber-900/15 dark:divide-amber-100/15">
+                  {report.interview.alerts.map(
+                    ({ type, tender, interview }, index) => (
+                      <li key={index} className="py-3 text-sm">
+                        <p className="font-semibold">
+                          {t(`interviewAlerts.${type}`)}
+                        </p>
+                        <p className="mt-1 wrap-anywhere">
+                          {interview.excerpt}
+                        </p>
+                        <p className="text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
+                          {sourceLocation(interview)}
+                        </p>
+                        {tender && (
+                          <p className="mt-1 wrap-anywhere text-slate-700 dark:text-slate-300">
+                            {t('tenderEvidence')} · {sourceLocation(tender)} ·{' '}
+                            {tender.excerpt}
+                          </p>
+                        )}
+                      </li>
+                    )
+                  )}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm">{t('noInterviewAlerts')}</p>
+              )}
+              {report.interview.requirements.length > 0 && (
+                <details className="mt-3 text-sm">
+                  <summary className="cursor-pointer font-semibold">
+                    {t('interviewMatches', {
+                      count: report.interview.requirements.length,
+                    })}
+                  </summary>
+                  <ul className="mt-2 space-y-3">
+                    {report.interview.requirements.map(
+                      ({ source, status, candidates }, index) => (
+                        <li key={index}>
+                          <p className="wrap-anywhere">
+                            <span className="font-medium">
+                              {t(`statuses.${status}`)}
+                            </span>{' '}
+                            · {source.excerpt}
+                          </p>
+                          <p className="text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
+                            {sourceLocation(source)}
+                          </p>
+                          {candidates.length ? (
+                            candidates.map((candidate) => (
+                              <p key={candidate.row} className="wrap-anywhere">
+                                {t('catalogRow', {
+                                  file: report.catalogFile,
+                                  row: candidate.row,
+                                })}{' '}
+                                · {candidate.description}
+                              </p>
+                            ))
+                          ) : (
+                            <p>
+                              {t('noEvidence', { file: report.catalogFile })}
+                            </p>
+                          )}
+                        </li>
+                      )
+                    )}
+                  </ul>
+                </details>
+              )}
+            </section>
+          )}
           <div className="mt-5 grid gap-3 lg:grid-cols-2">
             <div className="rounded-xl border p-4">
               <h3 className="font-semibold">{t('recommendationTitle')}</h3>
@@ -387,22 +525,7 @@ export function BidUpload() {
                           {source.excerpt}
                         </p>
                         <p className="mt-1 text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
-                          {source.kind === 'word'
-                            ? t('wordParagraph', {
-                                file: source.file,
-                                line: source.line,
-                              })
-                            : source.page
-                              ? t(source.endLine ? 'pageLines' : 'pageLine', {
-                                  file: source.file,
-                                  page: source.page,
-                                  line: source.line,
-                                  endLine: source.endLine ?? source.line,
-                                })
-                              : t('line', {
-                                  file: source.file,
-                                  line: source.line,
-                                })}
+                          {sourceLocation(source)}
                         </p>
                       </div>
                       <div className="min-w-0">

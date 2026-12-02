@@ -1,4 +1,5 @@
 export const maxCatalogBytes = 256 * 1024;
+export const maxInterviewBytes = 64 * 1024;
 export const comparisonStatuses = [
   'match',
   'gap',
@@ -20,6 +21,9 @@ export const comparisonErrors = [
   'ocrFailed',
   'ocrBusy',
   'ocrUnreadable',
+  'unsupportedInterview',
+  'interviewSize',
+  'invalidInterview',
 ] as const;
 
 export type ComparisonError = (typeof comparisonErrors)[number];
@@ -74,6 +78,19 @@ export type ComparisonReport = {
   requirements: ComparisonItem[];
   ocrPages?: number[];
   ocrUnreadablePages?: number[];
+  interview?: {
+    file: string;
+    requirements: ComparisonItem[];
+    alerts: Array<{
+      type:
+        | 'conflict'
+        | 'missingMaterial'
+        | 'unconfirmedInterface'
+        | 'schedule';
+      interview: TenderSource;
+      tender?: TenderSource;
+    }>;
+  };
   effort: {
     items: Array<{
       feature: CatalogFeature;
@@ -97,36 +114,47 @@ export function getCatalogTemplate(locale: string) {
     : 'id,name,description,aliases,coordination_min,coordination_max,development_min,development_max,testing_min,testing_max,estimate_basis';
 }
 
-const chineseTender = [
-  '系统应支持单点登录。',
-  `系统应支持审计日志导出，且保留至少${sampleRetention.required}天。`,
-  '系统应支持离线签章。',
-  '系统应按需对接第三方系统。',
-].join('\n');
-
-const chineseCatalog = [
-  getCatalogTemplate('zh'),
-  'SIGN-01,单点登录,支持单点登录。,SSO,,,,,,,',
-  `SIGN-02,审计日志导出,支持审计日志导出，保留${sampleRetention.standard}天。,,2,4,8,16,3,6,样例依据：审计日志留存扩容`,
-  'SIGN-03,离线签章,不支持离线签章。,,,,,,,,',
-].join('\n');
-
 export function getComparisonSample(locale: string) {
-  if (locale === 'zh')
-    return { tender: chineseTender, catalog: chineseCatalog };
-
+  if (locale === 'zh') {
+    return {
+      tender: [
+        '系统应支持实时交易拦截。',
+        '系统应支持审计日志导出，且保留至少365天。',
+        '系统应支持跨账户团伙识别。',
+        '系统应按需对接银行核心系统。',
+      ].join('\n'),
+      catalog: [
+        getCatalogTemplate('zh'),
+        'FRD-01,实时交易拦截,支持实时交易拦截。,,,,,,,,',
+        'FRD-02,审计日志导出,支持审计日志导出，保留90天。,,2,4,8,16,3,6,样例依据：审计日志留存扩容',
+        'FRD-03,跨账户团伙识别,不支持跨账户团伙识别。,,,,,,,,',
+      ].join('\n'),
+      interview: [
+        '系统支持审计日志导出，保留180天。',
+        '尚未提供脱敏交易样本。',
+        '银行核心系统对接接口待确认。',
+        '测试环境开通延期两周，影响上线。',
+      ].join('\n'),
+    };
+  }
   return {
     tender: [
-      'The system must support single sign-on.',
-      `The system must support audit log export and retain logs for at least ${sampleRetention.required} days.`,
-      'The system must support offline sealing.',
-      'The system must integrate with third-party systems as needed.',
+      'The system must support real-time transaction blocking.',
+      'The system must support audit log export and retain logs for at least 365 days.',
+      'The system must support cross-account fraud ring detection.',
+      'The system must integrate with the core banking platform as needed.',
     ].join('\n'),
     catalog: [
       getCatalogTemplate('en'),
-      'SIGN-01,Single sign-on,Supports single sign-on.,SSO,,,,,,,',
-      `SIGN-02,Audit log export,Supports audit log export with ${sampleRetention.standard}-day retention.,,2,4,8,16,3,6,Example basis: extending audit log retention`,
-      'SIGN-03,Offline sealing,Does not support offline sealing.,,,,,,,,',
+      'FRD-01,Real-time transaction blocking,Supports real-time transaction blocking.,,,,,,,,',
+      'FRD-02,Audit log export,Supports audit log export with 90-day retention.,,2,4,8,16,3,6,Example basis: extending audit log retention',
+      'FRD-03,Cross-account fraud ring detection,Does not support cross-account fraud ring detection.,,,,,,,,',
+    ].join('\n'),
+    interview: [
+      'The system supports audit log export with 180-day retention.',
+      'Missing anonymized transaction samples.',
+      'The core banking interface is unconfirmed.',
+      'The test environment is delayed by two weeks.',
     ].join('\n'),
   };
 }

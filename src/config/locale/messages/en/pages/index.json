@@ -6,13 +6,13 @@
   },
   "upload": {
     "title": "Compare tender requirements",
-    "subtitle": "Add both documents or try the university e-seal example.",
+    "subtitle": "Upload a tender and feature catalog, add interview notes if available, or try the bank fraud prevention sample.",
     "choose": "Choose file",
     "submit": "Analyze tender",
     "loading": "Comparing documents…",
     "sample": "Run sample comparison",
-    "sampleTender": "University e-seal tender.txt",
-    "sampleCatalog": "University e-seal features.csv",
+    "sampleTender": "Bank fraud prevention tender.txt",
+    "sampleCatalog": "Bank fraud prevention features.csv",
     "fields": {
       "tender": {
         "label": "Tender document",
@@ -21,6 +21,10 @@
       "catalog": {
         "label": "Standard feature catalog",
         "help": "UTF-8 CSV · name and description required · Up to 256 KB"
+      },
+      "interview": {
+        "label": "Interview notes (optional)",
+        "help": "Meeting notes or follow-up · UTF-8 TXT · Up to 64 KB"
       }
     },
     "results": "Core requirements comparison",
@@ -65,7 +69,10 @@
       "ocrLimit": "OCR supports up to 4 scanned pages per file. Split the PDF or upload just the technical requirements.",
       "ocrFailed": "OCR could not finish. Try again or upload fewer scanned pages.",
       "ocrBusy": "OCR is processing another document. Try again shortly.",
-      "ocrUnreadable": "No usable text was recognized. Try a clear, correctly oriented scan."
+      "ocrUnreadable": "No usable text was recognized. Try a clear, correctly oriented scan.",
+      "unsupportedInterview": "Interview files must be UTF-8 TXT.",
+      "interviewSize": "The interview exceeds 64 KB. Upload the relevant extract.",
+      "invalidInterview": "Choose a non-empty UTF-8 TXT with readable text."
     },
     "template": "Download CSV template",
     "templateFile": "standard-feature-template.csv",
@@ -97,7 +104,19 @@
     },
     "ocrNote": "OCR was used on pages {pages}. Check clauses, numbers, and units against the original PDF.",
     "ocrUnreadablePages": "No usable text was recognized on pages {pages}. Review these pages manually.",
-    "ocrSource": "OCR"
+    "ocrSource": "OCR",
+    "sampleInterview": "Bank fraud prevention interview.txt",
+    "removeInterview": "Remove interview file",
+    "interviewTitle": "Interview evidence and risks",
+    "interviewNote": "Verify potential discrepancies and delivery risks. Interview notes are reviewed separately from the tender scope and estimate.",
+    "noInterviewAlerts": "No explicit discrepancies or risk signals were found in the notes.",
+    "interviewMatches": "Show interview feature comparison ({count})",
+    "interviewAlerts": {
+      "conflict": "Conflicts with the tender",
+      "missingMaterial": "Missing materials",
+      "unconfirmedInterface": "Unconfirmed interface",
+      "schedule": "Possible schedule impact"
+    }
   },
   "workflow": {
     "title": "A review your bid team can agree on",
@@ -116,7 +135,7 @@
     }
   },
   "proof": {
-    "title": "Sample comparison · University e-seal",
+    "title": "Sample comparison · Bank fraud prevention",
     "retention": "Sample audit log retention comparison",
     "required": "Tender requires",
     "standard": "Catalog supports",
@@ -124,10 +143,16 @@
   },
   "trial": {
     "title": "Check fit against a real tender",
-    "description": "Upload the tender and your standard feature catalog to review coverage, gaps, and open questions. You can also run the sample with one click."
+    "description": "Upload a tender and your standard catalog. Include interview notes to surface missing evidence, unconfirmed interfaces, and schedule risks in the same review."
   },
   "teams": {
     "title": "For software bid and presales teams",
     "description": "Use one standard catalog to review tenders across accounts. Give sales, product, and engineering the source evidence behind the scope they are asked to commit to."
+  },
+  "flow": {
+    "tender": "Tender",
+    "catalog": "Feature catalog",
+    "interview": "Interview notes",
+    "report": "Review report"
   }
 }

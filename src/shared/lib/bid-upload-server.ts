@@ -5,7 +5,7 @@ import {
 } from 'unpdf';
 
 import { maxBidBytes, maxBidPages } from './bid-analysis';
-import { type CatalogIssue } from './bid-comparison';
+import { maxInterviewBytes, type CatalogIssue } from './bid-comparison';
 import {
   findScanPages,
   maxOcrPages,
@@ -139,4 +139,22 @@ export function bidUploadErrorResponse(error: unknown) {
     );
   }
   return Response.json({ error: 'unreadable' }, { status: 422 });
+}
+
+export async function readInterview(value: FormDataEntryValue | null) {
+  if (value === null) return undefined;
+  if (!(value instanceof File) || !/\.txt$/i.test(value.name))
+    throw new BidUploadError('unsupportedInterview', 415);
+  if (value.size > maxInterviewBytes)
+    throw new BidUploadError('interviewSize', 413);
+  const text = await value.arrayBuffer().then((buffer) => {
+    try {
+      return new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+    } catch {
+      throw new BidUploadError('invalidInterview', 422);
+    }
+  });
+  if (!text.trim() || text.includes('\0'))
+    throw new BidUploadError('invalidInterview', 422);
+  return { file: value.name, pages: [text], isPdf: false };
 }
