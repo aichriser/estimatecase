@@ -378,3 +378,21 @@ test('the production upload route recognizes a scanned PDF with the packaged mod
     )
   );
 });
+
+test('the home uses the review surface spacing contract and static SVG geometry', async () => {
+  for (const path of ['/', '/zh']) {
+    const response = await fetch(baseUrl + path);
+    const html = (await response.text()).replace(
+      /<script\b[^>]*>[\s\S]*?<\/script>/gi,
+      ''
+    );
+    assert.match(html, /<main[^>]+estimate-home/);
+    assert.equal(html.match(/class="[^"]*estimate-major-gap/g)?.length, 4);
+    assert.doesNotMatch(
+      html,
+      /<radialGradient|review-glow|shadow-\[0_38px_100px/
+    );
+    assert.match(html, /id="sample-proof"[^>]+estimate-panel/);
+    assert.match(html, /data-review-upload[^>]+estimate-panel/);
+  }
+});

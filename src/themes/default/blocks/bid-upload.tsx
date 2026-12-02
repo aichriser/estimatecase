@@ -164,7 +164,10 @@ export function BidUpload() {
 
   return (
     <>
-      <div className="min-w-0 rounded-2xl border border-[#d9dece] bg-[#fcfbf5] p-5 text-[#182920] sm:p-7 dark:border-[#3b5042] dark:bg-[#142219] dark:text-[#f3f7ee]">
+      <div
+        data-review-upload
+        className="estimate-panel min-w-0 border border-[#d9dece] bg-[#fcfbf5] p-5 text-[#182920] sm:p-7 dark:border-[#3b5042] dark:bg-[#142219] dark:text-[#f3f7ee]"
+      >
         <form aria-busy={loading} onSubmit={submit} className="space-y-5">
           <div>
             <h2 className="text-xl font-semibold">{t('title')}</h2>
@@ -179,7 +182,7 @@ export function BidUpload() {
                 <div
                   key={slot}
                   data-selected={Boolean(files[slot])}
-                  className="min-w-0 rounded-xl border border-dashed border-[#bec7b4] bg-[#f1f3e9] p-4 transition-colors data-[selected=true]:border-solid data-[selected=true]:border-[#659273] data-[selected=true]:bg-[#ebf2e3] dark:border-[#647866] dark:bg-[#203126] dark:data-[selected=true]:bg-[#284531]"
+                  className="estimate-card min-w-0 border border-dashed border-[#bec7b4] bg-[#f1f3e9] p-4 transition-colors data-[selected=true]:border-solid data-[selected=true]:border-[#659273] data-[selected=true]:bg-[#ebf2e3] dark:border-[#647866] dark:bg-[#203126] dark:data-[selected=true]:bg-[#284531]"
                   onDragOver={(event) => event.preventDefault()}
                   onDrop={(event) => {
                     event.preventDefault();
@@ -208,7 +211,7 @@ export function BidUpload() {
                         event.target.value = '';
                       }}
                     />
-                    <span className="mt-3 inline-flex min-h-11 cursor-pointer items-center rounded-md border border-[#c9d1bf] bg-[#fcfbf5] px-3 text-sm font-medium transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:opacity-50 hover:border-[#5d8567] dark:border-[#647866] dark:bg-[#142219]">
+                    <span className="estimate-control mt-3 inline-flex min-h-11 cursor-pointer items-center border border-[#c9d1bf] bg-[#fcfbf5] px-3 text-sm font-medium transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:opacity-50 hover:border-[#5d8567] dark:border-[#647866] dark:bg-[#142219]">
                       {t('choose')}
                     </span>
                   </label>
@@ -269,7 +272,7 @@ export function BidUpload() {
             <button
               type="submit"
               disabled={!files.tender || !files.catalog || loading}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md bg-teal-800 px-4 text-sm font-semibold text-white transition hover:bg-teal-900 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 dark:bg-teal-300 dark:text-teal-950 dark:hover:bg-teal-200"
+              className="estimate-control inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 bg-teal-800 px-4 text-sm font-semibold text-white transition hover:bg-teal-900 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 dark:bg-teal-300 dark:text-teal-950 dark:hover:bg-teal-200"
             >
               {loading ? t('loading') : t('submit')}
               {loading ? (
@@ -296,7 +299,7 @@ export function BidUpload() {
       {report && (
         <section
           aria-labelledby="comparison-results"
-          className="min-w-0 scroll-mt-20 rounded-2xl border border-[#d9dece] bg-[#fcfbf5] p-5 sm:p-7 lg:col-span-2 dark:border-[#3b5042] dark:bg-[#142219]"
+          className="estimate-panel min-w-0 scroll-mt-20 border border-[#d9dece] bg-[#fcfbf5] p-5 sm:p-7 lg:col-span-2 dark:border-[#3b5042] dark:bg-[#142219]"
         >
           <h2
             ref={heading}
@@ -327,7 +330,7 @@ export function BidUpload() {
           {report.interview && (
             <section
               aria-labelledby="interview-review"
-              className="mt-5 rounded-xl border border-amber-300/60 bg-amber-50/60 p-4 sm:p-5 dark:border-amber-900 dark:bg-amber-950/25"
+              className="estimate-card mt-12 border border-amber-300 bg-amber-50 p-4 sm:p-5 dark:border-amber-900 dark:bg-[#302317]"
             >
               <h3 id="interview-review" className="font-semibold">
                 {t('interviewTitle')}
@@ -405,14 +408,14 @@ export function BidUpload() {
               )}
             </section>
           )}
-          <div className="mt-5 grid gap-3 lg:grid-cols-2">
-            <div className="rounded-xl border p-4">
+          <div className="mt-12 grid gap-12 lg:grid-cols-2">
+            <div className="estimate-card border p-4">
               <h3 className="font-semibold">{t('recommendationTitle')}</h3>
               <p className="mt-2 text-sm">
                 {t(`recommendations.${report.recommendation}`)}
               </p>
             </div>
-            <div className="rounded-xl border p-4">
+            <div className="estimate-card border p-4">
               <h3 className="font-semibold">{t('effortTitle')}</h3>
               <p className="mt-2 text-sm">
                 {report.effort.items.length
@@ -464,13 +467,13 @@ export function BidUpload() {
           <div
             aria-label={t('filter')}
             role="group"
-            className="mt-4 flex flex-wrap gap-2"
+            className="mt-12 flex flex-wrap gap-2"
           >
             <button
               type="button"
               aria-pressed={!filter}
               onClick={() => setFilter(undefined)}
-              className="min-h-11 cursor-pointer rounded-md border px-3 text-sm aria-pressed:border-teal-700 aria-pressed:font-semibold dark:aria-pressed:border-teal-300"
+              className="estimate-control min-h-11 cursor-pointer border px-3 text-sm aria-pressed:border-teal-700 aria-pressed:font-semibold dark:aria-pressed:border-teal-300"
             >
               {t('all', { count: report.requirements.length })}
             </button>
@@ -480,7 +483,7 @@ export function BidUpload() {
                 type="button"
                 aria-pressed={filter === status}
                 onClick={() => setFilter(status)}
-                className={`min-h-11 cursor-pointer rounded-md border border-transparent px-3 text-sm aria-pressed:border-current aria-pressed:font-semibold ${statusColors[status]}`}
+                className={`estimate-control min-h-11 cursor-pointer border border-transparent px-3 text-sm aria-pressed:border-current aria-pressed:font-semibold ${statusColors[status]}`}
               >
                 {t(`statuses.${status}`)} ·{' '}
                 {
@@ -503,7 +506,7 @@ export function BidUpload() {
                         </span>
                       )}
                       <span
-                        className={`rounded px-2 py-1 text-xs font-semibold ${statusColors[status]}`}
+                        className={`estimate-control px-2 py-1 text-xs font-semibold ${statusColors[status]}`}
                       >
                         {t(`statuses.${status}`)}
                       </span>
@@ -516,7 +519,7 @@ export function BidUpload() {
                         <p className="font-semibold">
                           {t('tenderEvidence')}
                           {source.ocr && (
-                            <span className="ml-2 rounded border px-1.5 py-0.5 text-xs font-medium">
+                            <span className="estimate-control ml-2 border px-1.5 py-0.5 text-xs font-medium">
                               {t('ocrSource')}
                             </span>
                           )}

@@ -1,0 +1,44 @@
+.estimate-landing:has(> .estimate-home) {
+  --estimate-radius-control: 8px;
+  --estimate-radius-card: 16px;
+  --estimate-radius-panel: 24px;
+  --estimate-section-gap: max(48px, 3rem);
+
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    'PingFang SC',
+    'Microsoft YaHei',
+    sans-serif;
+  font-weight: 400;
+}
+
+.estimate-home .estimate-control,
+.estimate-landing:has(> .estimate-home) :is(header, footer) [class*='rounded'] {
+  border-radius: var(--estimate-radius-control);
+}
+
+.estimate-home .estimate-card {
+  border-radius: var(--estimate-radius-card);
+}
+
+.estimate-home .estimate-panel {
+  border-radius: var(--estimate-radius-panel);
+}
+
+.estimate-home .estimate-major-gap {
+  gap: var(--estimate-section-gap);
+}
+
+/* The inner navigation surface provides the material on scroll and when open. */
+.estimate-landing:has(> .estimate-home) > header {
+  backdrop-filter: none;
+}
+
+/* Remove elevation while leaving the navigation's focus and border rings intact. */
+.estimate-landing:has(> .estimate-home) :is(header, footer) [class*='shadow'],
+.estimate-landing:has(> .estimate-home) > header {
+  --tw-shadow: 0 0 #0000;
+}

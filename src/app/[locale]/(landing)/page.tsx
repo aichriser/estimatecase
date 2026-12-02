@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 
+import './home.css';
+
 import {
   comparisonStatuses,
   getComparisonSample,
@@ -52,14 +54,14 @@ export default async function LandingPage({
   const gapFeature = gap?.candidates[0];
 
   return (
-    <main className="bg-[#f7f6f0] text-[#172820] dark:bg-[#101a16] dark:text-[#f0f3ea]">
+    <main className="estimate-home bg-[#f7f6f0] text-[#172820] dark:bg-[#101a16] dark:text-[#f0f3ea]">
       <section
         aria-labelledby="home-title"
         className="bg-[#0b1b15] text-[#f5f5eb]"
       >
         <div className="relative isolate overflow-hidden">
           <ReviewField />
-          <div className="relative container grid min-h-[min(48rem,94svh)] items-center gap-12 pt-28 pb-16 lg:min-h-svh lg:grid-cols-[0.9fr_1.1fr] lg:gap-14 lg:pt-28">
+          <div className="estimate-major-gap relative container grid min-h-[min(48rem,94svh)] items-center pt-28 pb-16 lg:min-h-svh lg:grid-cols-[0.9fr_1.1fr] lg:pt-28">
             <div
               data-enter
               className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-500"
@@ -91,7 +93,7 @@ export default async function LandingPage({
               </p>
               <a
                 href="#analyze"
-                className="mt-8 inline-flex min-h-13 items-center justify-center gap-4 rounded-full bg-[#d8f5aa] px-6 text-sm font-semibold text-[#14251b] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ddedce] active:translate-y-px max-sm:w-full"
+                className="estimate-control mt-8 inline-flex min-h-13 items-center justify-center gap-4 bg-[#d8f5aa] px-6 text-sm font-semibold text-[#14251b] transition hover:-translate-y-0.5 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ddedce] active:translate-y-px max-sm:w-full"
               >
                 {t('hero.action')}
                 <ArrowRight aria-hidden="true" className="size-4" />
@@ -102,7 +104,7 @@ export default async function LandingPage({
               <section
                 id="sample-proof"
                 aria-labelledby="sample-proof-title"
-                className="min-w-0 overflow-hidden rounded-3xl border border-white/50 bg-[#fcfbf5] text-[#182920] shadow-[0_38px_100px_-22px_#030b06e6] selection:bg-[#dbe9c9]"
+                className="estimate-panel min-w-0 overflow-hidden border border-white/50 bg-[#fcfbf5] text-[#182920] selection:bg-[#dbe9c9]"
               >
                 <div className="flex items-center gap-3 border-b border-[#dfe3d5] px-5 py-4 sm:px-7 sm:py-5">
                   <EvidenceMark />
@@ -122,7 +124,7 @@ export default async function LandingPage({
                       <dt className="flex items-center gap-1.5 text-xs leading-snug text-[#46544a]">
                         <span
                           aria-hidden="true"
-                          className={`size-1.5 shrink-0 rounded-full ${statusDots[status]}`}
+                          className={`estimate-control size-1.5 shrink-0 ${statusDots[status]}`}
                         />
                         {t(`upload.statuses.${status}`)}
                       </dt>
@@ -141,7 +143,7 @@ export default async function LandingPage({
                     <h3 className="text-xl font-semibold tracking-tight">
                       {gapFeature.name}
                     </h3>
-                    <span className="rounded bg-[#f1e5c9] px-2 py-1 text-xs font-semibold text-[#674419]">
+                    <span className="estimate-control bg-[#f1e5c9] px-2 py-1 text-xs font-semibold text-[#674419]">
                       {t('upload.statuses.gap')}
                     </span>
                   </div>
@@ -164,10 +166,10 @@ export default async function LandingPage({
                         </span>
                         <span
                           aria-hidden="true"
-                          className="h-2 overflow-hidden rounded-full bg-[#e6e9df]"
+                          className="estimate-control h-2 overflow-hidden bg-[#e6e9df]"
                         >
                           <span
-                            className={`motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 block h-full origin-left rounded-full duration-700 ${side === 'required' ? 'bg-[#35634b]' : 'bg-[#a56a28]'}`}
+                            className={`motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 estimate-control block h-full origin-left duration-700 ${side === 'required' ? 'bg-[#35634b]' : 'bg-[#a56a28]'}`}
                             style={{
                               width: `${(sampleRetention[side] / sampleRetention.required) * 100}%`,
                             }}
@@ -220,7 +222,7 @@ export default async function LandingPage({
           aria-labelledby="analyze-title"
           className="scroll-mt-20 border-b border-[#dedfd3] bg-[#ecefe3] py-16 text-[#172820] lg:py-24 dark:border-[#32453a] dark:bg-[#1a2a20] dark:text-[#f0f3ea]"
         >
-          <div className="container grid items-center gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+          <div className="estimate-major-gap container grid items-center lg:grid-cols-[0.9fr_1.1fr]">
             <div>
               <h2
                 id="analyze-title"
@@ -250,7 +252,7 @@ export default async function LandingPage({
         aria-labelledby="workflow-title"
         className="container scroll-mt-20 py-20 lg:py-28"
       >
-        <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+        <div className="estimate-major-gap grid lg:grid-cols-[0.9fr_1.1fr]">
           <div>
             <h2
               id="workflow-title"
@@ -286,7 +288,7 @@ export default async function LandingPage({
         aria-labelledby="teams-title"
         className="scroll-mt-20 bg-[#162b21] py-16 text-[#f3f7ee] lg:py-24"
       >
-        <div className="container grid gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+        <div className="estimate-major-gap container grid lg:grid-cols-[0.9fr_1.1fr]">
           <h2
             id="teams-title"
             className="text-3xl font-semibold tracking-tight text-balance lg:text-4xl"
