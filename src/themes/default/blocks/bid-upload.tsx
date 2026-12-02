@@ -166,7 +166,7 @@ export function BidUpload() {
     <>
       <div
         data-review-upload
-        className="estimate-panel min-w-0 border border-[#d9dece] bg-[#fcfbf5] p-5 text-[#182920] sm:p-7 dark:border-[#3b5042] dark:bg-[#142219] dark:text-[#f3f7ee]"
+        className="p-card p-form-group estimate-panel min-w-0 p-5 sm:p-7"
       >
         <form aria-busy={loading} onSubmit={submit} className="space-y-5">
           <div>
@@ -175,14 +175,14 @@ export function BidUpload() {
               {t('subtitle')}
             </p>
           </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3">
             {(['tender', 'catalog', 'interview'] as const).map((slot) => {
               const { Icon, accept } = uploadFields[slot];
               return (
                 <div
                   key={slot}
                   data-selected={Boolean(files[slot])}
-                  className="estimate-card min-w-0 border border-dashed border-[#bec7b4] bg-[#f1f3e9] p-4 transition-colors data-[selected=true]:border-solid data-[selected=true]:border-[#659273] data-[selected=true]:bg-[#ebf2e3] dark:border-[#647866] dark:bg-[#203126] dark:data-[selected=true]:bg-[#284531]"
+                  className="p-form-row estimate-file-row estimate-card min-w-0 p-4"
                   onDragOver={(event) => event.preventDefault()}
                   onDrop={(event) => {
                     event.preventDefault();
@@ -190,7 +190,7 @@ export function BidUpload() {
                     if (file && !loading) selectFile(slot, file);
                   }}
                 >
-                  <label className="block">
+                  <label className="flex flex-wrap items-center justify-between gap-2">
                     <span className="flex items-center gap-2 text-sm font-semibold">
                       <Icon
                         aria-hidden="true"
@@ -211,7 +211,7 @@ export function BidUpload() {
                         event.target.value = '';
                       }}
                     />
-                    <span className="estimate-control mt-3 inline-flex min-h-11 cursor-pointer items-center border border-[#c9d1bf] bg-[#fcfbf5] px-3 text-sm font-medium transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:opacity-50 hover:border-[#5d8567] dark:border-[#647866] dark:bg-[#142219]">
+                    <span className="p-button p-button-secondary estimate-control min-h-11 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-disabled:opacity-50">
                       {t('choose')}
                     </span>
                   </label>
@@ -272,7 +272,7 @@ export function BidUpload() {
             <button
               type="submit"
               disabled={!files.tender || !files.catalog || loading}
-              className="estimate-control inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 bg-teal-800 px-4 text-sm font-semibold text-white transition hover:bg-teal-900 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55 dark:bg-teal-300 dark:text-teal-950 dark:hover:bg-teal-200"
+              className="p-button p-button-primary estimate-control min-h-11"
             >
               {loading ? t('loading') : t('submit')}
               {loading ? (
@@ -288,7 +288,7 @@ export function BidUpload() {
               type="button"
               disabled={loading}
               onClick={useSample}
-              className="min-h-11 cursor-pointer text-sm font-medium text-teal-800 hover:underline disabled:opacity-50 dark:text-teal-300"
+              className="p-button p-button-secondary estimate-control min-h-11"
             >
               {t('sample')}
             </button>
@@ -299,7 +299,7 @@ export function BidUpload() {
       {report && (
         <section
           aria-labelledby="comparison-results"
-          className="estimate-panel min-w-0 scroll-mt-20 border border-[#d9dece] bg-[#fcfbf5] p-5 sm:p-7 lg:col-span-2 dark:border-[#3b5042] dark:bg-[#142219]"
+          className="p-card estimate-panel min-w-0 scroll-mt-20 p-5 sm:p-7 lg:col-span-2"
         >
           <h2
             ref={heading}
@@ -366,11 +366,12 @@ export function BidUpload() {
                 <p className="mt-3 text-sm">{t('noInterviewAlerts')}</p>
               )}
               {report.interview.requirements.length > 0 && (
-                <details className="mt-3 text-sm">
+                <details className="p-disclosure-group mt-3 text-sm">
                   <summary className="cursor-pointer font-semibold">
                     {t('interviewMatches', {
                       count: report.interview.requirements.length,
                     })}
+                    <span aria-hidden="true" className="p-disclosure" />
                   </summary>
                   <ul className="mt-2 space-y-3">
                     {report.interview.requirements.map(
@@ -440,9 +441,10 @@ export function BidUpload() {
                 </p>
               )}
               {report.effort.items.length > 0 && (
-                <details className="mt-2 text-xs">
+                <details className="p-disclosure-group mt-2 text-xs">
                   <summary className="cursor-pointer">
                     {t('effortEvidence')}
+                    <span aria-hidden="true" className="p-disclosure" />
                   </summary>
                   <ul className="mt-2 space-y-2">
                     {report.effort.items.map(
@@ -465,32 +467,24 @@ export function BidUpload() {
             </div>
           </div>
           <div
+            className="p-segmented estimate-segments mt-12"
+            role="radiogroup"
             aria-label={t('filter')}
-            role="group"
-            className="mt-12 flex flex-wrap gap-2"
           >
-            <button
-              type="button"
-              aria-pressed={!filter}
-              onClick={() => setFilter(undefined)}
-              className="estimate-control min-h-11 cursor-pointer border px-3 text-sm aria-pressed:border-teal-700 aria-pressed:font-semibold dark:aria-pressed:border-teal-300"
-            >
-              {t('all', { count: report.requirements.length })}
-            </button>
-            {comparisonStatuses.map((status) => (
-              <button
-                key={status}
-                type="button"
-                aria-pressed={filter === status}
-                onClick={() => setFilter(status)}
-                className={`estimate-control min-h-11 cursor-pointer border border-transparent px-3 text-sm aria-pressed:border-current aria-pressed:font-semibold ${statusColors[status]}`}
-              >
-                {t(`statuses.${status}`)} ·{' '}
-                {
-                  report.requirements.filter((item) => item.status === status)
-                    .length
-                }
-              </button>
+            {([undefined, ...comparisonStatuses] as const).map((status) => (
+              <label key={status ?? 'all'} className="p-segment">
+                <input
+                  type="radio"
+                  name="review-filter"
+                  checked={filter === status}
+                  onChange={() => setFilter(status)}
+                />
+                <span>
+                  {status
+                    ? `${t(`statuses.${status}`)} · ${report.requirements.filter((item) => item.status === status).length}`
+                    : t('all', { count: report.requirements.length })}
+                </span>
+              </label>
             ))}
           </div>
           <ol className="mt-3 divide-y divide-slate-200 dark:divide-slate-700">

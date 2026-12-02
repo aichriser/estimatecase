@@ -396,3 +396,17 @@ test('the home uses the review surface spacing contract and static SVG geometry'
     assert.match(html, /data-review-upload[^>]+estimate-panel/);
   }
 });
+
+test('home renders Puppertino actions, disclosure and segmented filters', async () => {
+  for (const path of ['/', '/zh']) {
+    const response = await fetch(baseUrl + path);
+    assert.equal(response.status, 200);
+    const html = (await response.text()).replace(
+      /<script\b[^>]*>[\s\S]*?<\/script>/gi,
+      ''
+    );
+    assert.match(html, /<a[^>]+p-button-primary/);
+    assert.match(html, /<button[^>]+p-button-secondary/);
+    assert.match(html, /data-review-upload[^>]+p-form/);
+  }
+});

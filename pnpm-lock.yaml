@@ -21,6 +21,9 @@ importers:
       '@better-fetch/fetch':
         specifier: ^1.1.18
         version: 1.1.18
+      '@codedgar/puppertino':
+        specifier: 2.0.0
+        version: 2.0.0
       '@dnd-kit/core':
         specifier: ^6.3.1
         version: 6.3.1(react-dom@19.2.1(react@19.2.1))(react@19.2.1)
@@ -650,6 +653,9 @@ packages:
     engines: {node: '>=16'}
     cpu: [x64]
     os: [win32]
+
+  '@codedgar/puppertino@2.0.0':
+    resolution: {integrity: sha512-Udv9uWoGp+hMa/r9foc9EKD8A3nADJV2UZBwq7CvtlEXxI3KcrMj6XI9cQSIxyNpZfX+6EXRLyEfDM4eYtIM1A==}
 
   '@cspotcode/source-map-support@0.8.1':
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
@@ -6854,6 +6860,8 @@ snapshots:
 
   '@cloudflare/workerd-windows-64@1.20250902.0':
     optional: true
+
+  '@codedgar/puppertino@2.0.0': {}
 
   '@cspotcode/source-map-support@0.8.1':
     dependencies:
