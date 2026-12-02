@@ -154,5 +154,11 @@
     "catalog": "Feature catalog",
     "interview": "Interview notes",
     "report": "Review report"
+  },
+  "productNav": {
+    "label": "On this page",
+    "preview": "Report preview",
+    "analyze": "Upload tender",
+    "workflow": "Workflow"
   }
 }

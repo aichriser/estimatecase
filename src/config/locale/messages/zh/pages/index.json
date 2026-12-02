@@ -154,5 +154,11 @@
     "catalog": "标准功能表",
     "interview": "客户访谈",
     "report": "评审报告"
+  },
+  "productNav": {
+    "label": "产品导航",
+    "preview": "报告预览",
+    "analyze": "上传标书",
+    "workflow": "分析流程"
   }
 }

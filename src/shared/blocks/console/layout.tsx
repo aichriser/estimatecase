@@ -103,7 +103,7 @@ export function ConsoleLayout({
               </SheetContent>
             </Sheet>
 
-            <h1 className="text-foreground text-2xl font-semibold md:text-3xl">
+            <h1 className="site-view-title text-foreground">
               {title}
             </h1>
           </div>

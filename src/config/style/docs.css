@@ -28,6 +28,11 @@ body {
   margin-block-start: var(--site-section-gap);
 }
 
+#nd-page article p {
+  max-inline-size: 72ch;
+  line-height: 1.7;
+}
+
 #nd-docs-layout :is(button, input, pre, details) {
   border-radius: 8px;
 }

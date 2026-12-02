@@ -451,3 +451,16 @@ test('all page families inherit the system surface and use shared Puppertino act
     }
   }
 });
+
+test('the home links readers to its product preview and workflow', async () => {
+  for (const path of ['/', '/zh']) {
+    const response = await fetch(baseUrl + path);
+    assert.equal(response.status, 200);
+    const html = (await response.text()).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '');
+    assert.match(html, /<nav[^>]+data-product-jump/);
+    for (const id of ['sample-proof', 'analyze', 'workflow']) {
+      assert.match(html, new RegExp('href="#' + id + '"'));
+      assert.match(html, new RegExp('id="' + id + '"'));
+    }
+  }
+});

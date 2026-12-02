@@ -58,19 +58,15 @@ export default async function LandingPage({
       <section aria-labelledby="home-title" className="estimate-hero">
         <div className="relative isolate overflow-hidden">
           <ReviewField />
-          <div className="estimate-major-gap relative container grid min-h-[min(48rem,94svh)] items-center pt-28 pb-16 lg:min-h-svh lg:grid-cols-[0.9fr_1.1fr] lg:pt-28">
+          <div className="estimate-major-gap relative container grid justify-items-center pt-28 pb-20 lg:pt-32 lg:pb-28">
             <div
               data-enter
-              className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 duration-500"
+              className="motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 flex min-w-0 flex-col items-center text-center duration-500"
             >
               <h1
                 id="home-title"
                 aria-label={title}
-                className={
-                  locale === 'zh'
-                    ? 'text-[clamp(2rem,4.6vw,4rem)] leading-[1.12] font-semibold tracking-[-0.035em]'
-                    : 'max-w-[16ch] text-[clamp(2.7rem,5.3vw,5rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-balance'
-                }
+                className="site-display-title max-w-[22ch] text-balance"
               >
                 {locale === 'zh'
                   ? title.split(/(?<=，)/u).map((line, index) => (
@@ -85,7 +81,7 @@ export default async function LandingPage({
                     ))
                   : title}
               </h1>
-              <p className="mt-6 max-w-[44ch] text-base leading-relaxed text-[#cbd1d0] sm:text-lg">
+              <p className="mt-6 max-w-[62ch] text-base leading-relaxed text-[#cbd1d0] sm:text-lg">
                 {t('hero.description')}
               </p>
               <a
@@ -97,11 +93,21 @@ export default async function LandingPage({
               </a>
             </div>
 
+            <nav
+              data-product-jump
+              aria-label={t('productNav.label')}
+              className="product-jump"
+            >
+              <a href="#sample-proof">{t('productNav.preview')}</a>
+              <a href="#analyze">{t('productNav.analyze')}</a>
+              <a href="#workflow">{t('productNav.workflow')}</a>
+            </nav>
+
             {gap && gapFeature && (
               <section
                 id="sample-proof"
                 aria-labelledby="sample-proof-title"
-                className="p-card estimate-panel estimate-proof min-w-0 overflow-hidden"
+                className="p-card estimate-panel estimate-proof w-full max-w-4xl min-w-0 scroll-mt-24 overflow-hidden"
               >
                 <div className="flex items-center gap-3 border-b border-[#dfe1e2] px-5 py-4 sm:px-7 sm:py-5">
                   <EvidenceMark />

@@ -12,7 +12,7 @@ export default function AuthLayout({
 }) {
   return (
     <div className="grid min-h-svh grid-rows-[auto_1fr] gap-12 px-4 pt-4 pb-12">
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="site-utility-header container pb-4">
         <BrandLogo
           brand={{
             title: envConfigs.app_name,

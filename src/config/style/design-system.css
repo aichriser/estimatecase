@@ -83,6 +83,37 @@
   gap: var(--site-section-gap);
 }
 
+.site-display-title,
+.site-section-stack :is(h1, h2):not(.sr-only),
+.site-view-title {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.site-display-title {
+  font-size: clamp(2rem, 5.2vw, 5rem);
+  line-height: 1.08;
+}
+
+.site-section-stack :is(h1, h2):not(.sr-only) {
+  line-height: 1.15;
+}
+
+.site-view-title {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.18;
+}
+
+.site-utility-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
 @media (prefers-reduced-transparency: reduce) {
   [data-design-system='puppertino'] .site-navigation-material {
     background: var(--background);

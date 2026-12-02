@@ -29,12 +29,14 @@ export function MainHeader({
 }) {
   return (
     <div className="flex flex-col">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold tracking-tight">{title || ''}</h2>
-          <p className="text-muted-foreground">{description || ''}</p>
+          {title && <h2 className="site-view-title">{title}</h2>}
+          {description && (
+            <p className="text-muted-foreground max-w-prose">{description}</p>
+          )}
         </div>
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
           {actions?.map((action, idx) => (
             <Link
               key={idx}
@@ -55,7 +57,7 @@ export function MainHeader({
       </div>
       {tabs && tabs.length > 0 ? <Tabs tabs={tabs} /> : null}
       {(search || filters) && (
-        <div className="mb-6 flex justify-start gap-2">
+        <div className="mb-6 flex flex-wrap justify-start gap-2">
           {search && <Search search={search} />}
           {filters && filters.length > 0
             ? filters.map((filter) => (

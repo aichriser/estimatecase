@@ -58,6 +58,34 @@
   color: #f5f7f7;
 }
 
+.estimate-home .product-jump {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 1rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #465653;
+  border-radius: var(--estimate-radius-card);
+  background: #182322;
+}
+
+.estimate-home .product-jump a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  border-radius: var(--estimate-radius-control);
+  color: #dce7e4;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 120ms ease-out;
+}
+
+.estimate-home .product-jump a:is(:hover, :focus-visible) {
+  background: #2a413c;
+  color: #fff;
+}
+
 .estimate-home .estimate-inset {
   background: var(--estimate-inset);
   color: var(--estimate-ink);
