@@ -25,6 +25,7 @@ import {
   type ComparisonItem,
   type ComparisonReport,
   type TenderSource,
+  type WorkPlanSection,
 } from '@/shared/lib/bid-comparison';
 
 const statusColors: Record<ComparisonItem['status'], string> = {
@@ -72,6 +73,7 @@ export function BidUpload() {
     row: number;
     issue: CatalogIssue;
   }>();
+  const [useModel, setUseModel] = useState(false);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<ComparisonItem['status']>();
 
@@ -125,10 +127,15 @@ export function BidUpload() {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!files.tender || !files.catalog || loading) return;
-    void compare(files.tender, files.catalog, files.interview);
+    void compare(files.tender, files.catalog, files.interview, useModel);
   }
 
-  async function compare(tender: File, catalog: File, interview?: File) {
+  async function compare(
+    tender: File,
+    catalog: File,
+    interview?: File,
+    withModel = false
+  ) {
     setReport(undefined);
     setError(undefined);
     setCatalogIssue(undefined);
@@ -138,11 +145,15 @@ export function BidUpload() {
     body.set('file', tender);
     body.set('catalog', catalog);
     if (interview) body.set('interview', interview);
+    if (withModel) {
+      body.set('ai', 'true');
+      body.set('locale', locale);
+    }
     try {
       const response = await fetch('/api/bid-comparison', {
         method: 'POST',
         body,
-        signal: AbortSignal.timeout(40_000),
+        signal: AbortSignal.timeout(55_000),
       });
       const payload = await response.json();
       if (response.ok) setReport(payload);
@@ -269,6 +280,21 @@ export function BidUpload() {
                 : t(`errors.${error}`)}
             </p>
           )}
+          <label className="flex items-start gap-3 text-sm">
+            <input
+              type="checkbox"
+              className="mt-1 size-4 shrink-0 accent-current"
+              checked={useModel}
+              onChange={(event) => setUseModel(event.target.checked)}
+              disabled={loading}
+            />
+            <span>
+              <span className="block font-medium">{t('workPlanConsent')}</span>
+              <span className="text-muted-foreground">
+                {t('workPlanPrivacy')}
+              </span>
+            </span>
+          </label>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <button
               type="submit"
@@ -328,12 +354,183 @@ export function BidUpload() {
               })}
             </p>
           ) : null}
-          {report.interview && (
+          <section aria-labelledby="tender-differences" className="mt-12">
+            <h3 id="tender-differences" className="text-xl font-semibold">
+              {t('tenderDifferences')}
+            </h3>
+            {report.workPlan?.status === 'ready' ? (
+              <WorkPlanDetails section={report.workPlan.tender} kind="tender" />
+            ) : report.workPlan && report.workPlan.status !== 'disabled' ? (
+              <p role="status" className="text-muted-foreground mt-3 text-sm">
+                {t('workPlanStatus.' + report.workPlan.status)}
+              </p>
+            ) : null}
+            <div className="mt-12 grid gap-12 lg:grid-cols-2">
+              <div className="estimate-card border p-4">
+                <h3 className="font-semibold">{t('recommendationTitle')}</h3>
+                <p className="mt-2 text-sm">
+                  {t(`recommendations.${report.recommendation}`)}
+                </p>
+              </div>
+              <div className="estimate-card border p-4">
+                <h3 className="font-semibold">{t('effortTitle')}</h3>
+                <p className="mt-2 text-sm">
+                  {report.effort.items.length
+                    ? t('estimatedHours', report.effort.total)
+                    : t('noEstimate')}
+                </p>
+                {report.effort.items.length > 0 && (
+                  <dl className="mt-2 grid grid-cols-3 gap-2 text-xs">
+                    {effortRoles.map((role) => (
+                      <div key={role}>
+                        <dt>{t(`roles.${role}`)}</dt>
+                        <dd className="font-semibold">
+                          {t('hourRange', report.effort.roles[role])}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {report.effort.unestimated > 0 && (
+                  <p className="mt-2 text-xs">
+                    {t('unestimated', { count: report.effort.unestimated })}
+                  </p>
+                )}
+                {report.effort.items.length > 0 && (
+                  <details className="p-disclosure-group mt-2 text-xs">
+                    <summary className="cursor-pointer">
+                      {t('effortEvidence')}
+                      <span aria-hidden="true" className="p-disclosure" />
+                    </summary>
+                    <ul className="mt-2 space-y-2">
+                      {report.effort.items.map(
+                        ({ feature, basis, requirementNumbers }) => (
+                          <li key={feature.row} className="wrap-anywhere">
+                            {t('effortReference', {
+                              feature: feature.name,
+                              row: feature.row,
+                              requirements: requirementNumbers
+                                .map((number) => `#${number}`)
+                                .join(', '),
+                              basis,
+                            })}
+                          </li>
+                        )
+                      )}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            </div>
+            <div
+              className="p-segmented estimate-segments mt-12"
+              role="radiogroup"
+              aria-label={t('filter')}
+            >
+              {([undefined, ...comparisonStatuses] as const).map((status) => (
+                <label key={status ?? 'all'} className="p-segment">
+                  <input
+                    type="radio"
+                    name="review-filter"
+                    checked={filter === status}
+                    onChange={() => setFilter(status)}
+                  />
+                  <span>
+                    {status
+                      ? `${t(`statuses.${status}`)} · ${report.requirements.filter((item) => item.status === status).length}`
+                      : t('all', { count: report.requirements.length })}
+                  </span>
+                </label>
+              ))}
+            </div>
+            <ol className="mt-3 divide-y divide-slate-200 dark:divide-slate-700">
+              {report.requirements.map(
+                ({ source, status, reason, candidates, mandatory }, index) =>
+                  (!filter || status === filter) && (
+                    <li key={index} className="space-y-3 py-4">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs tabular-nums">
+                          #{index + 1}
+                        </span>
+                        {mandatory && (
+                          <span className="text-xs font-semibold">
+                            {t('mandatory')}
+                          </span>
+                        )}
+                        <span
+                          className={`estimate-control px-2 py-1 text-xs font-semibold ${statusColors[status]}`}
+                        >
+                          {t(`statuses.${status}`)}
+                        </span>
+                        <span className="text-sm text-slate-600 dark:text-slate-300">
+                          {t(`reasons.${reason}`)}
+                        </span>
+                      </div>
+                      <div className="grid gap-4 text-sm md:grid-cols-2">
+                        <div className="min-w-0">
+                          <p className="font-semibold">
+                            {t('tenderEvidence')}
+                            {source.ocr && (
+                              <span className="estimate-control ml-2 border px-1.5 py-0.5 text-xs font-medium">
+                                {t('ocrSource')}
+                              </span>
+                            )}
+                          </p>
+                          <p className="mt-1 wrap-anywhere whitespace-pre-line">
+                            {source.excerpt}
+                          </p>
+                          <p className="mt-1 text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
+                            {sourceLocation(source)}
+                          </p>
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-semibold">
+                            {t('catalogEvidence')}
+                          </p>
+                          {candidates.length ? (
+                            <ul className="mt-1 space-y-2">
+                              {candidates.map((candidate) => (
+                                <li key={candidate.row}>
+                                  <p className="font-medium wrap-anywhere">
+                                    {candidate.id && `${candidate.id} · `}
+                                    {candidate.name}
+                                  </p>
+                                  <p className="wrap-anywhere whitespace-pre-line">
+                                    {candidate.description}
+                                  </p>
+                                  <p className="mt-1 text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
+                                    {t('catalogRow', {
+                                      file: report.catalogFile,
+                                      row: candidate.row,
+                                    })}
+                                  </p>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="mt-1 wrap-anywhere text-slate-600 dark:text-slate-300">
+                              {t('noEvidence', { file: report.catalogFile })}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </li>
+                  )
+              )}
+            </ol>
+            {filter &&
+              !report.requirements.some((item) => item.status === filter) && (
+                <p className="pt-3 text-sm text-slate-600 dark:text-slate-300">
+                  {t('emptyFilter')}
+                </p>
+              )}
+          </section>
+          {report.interview ? (
             <section
               aria-labelledby="interview-review"
               className="estimate-card mt-12 border border-amber-300 bg-amber-50 p-4 sm:p-5 dark:border-amber-900 dark:bg-[#302317]"
             >
-              <h3 id="interview-review" className="font-semibold">
+              <h3 id="interview-review" className="text-xl font-semibold">
                 {t('interviewTitle')}
               </h3>
               <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
@@ -345,7 +542,7 @@ export function BidUpload() {
                     ({ type, tender, interview }, index) => (
                       <li key={index} className="py-3 text-sm">
                         <p className="font-semibold">
-                          {t(`interviewAlerts.${type}`)}
+                          #{index + 1} · {t(`interviewAlerts.${type}`)}
                         </p>
                         <p className="mt-1 wrap-anywhere">
                           {interview.excerpt}
@@ -366,207 +563,92 @@ export function BidUpload() {
               ) : (
                 <p className="mt-3 text-sm">{t('noInterviewAlerts')}</p>
               )}
-              {report.interview.requirements.length > 0 && (
-                <details className="p-disclosure-group mt-3 text-sm">
-                  <summary className="cursor-pointer font-semibold">
-                    {t('interviewMatches', {
-                      count: report.interview.requirements.length,
-                    })}
-                    <span aria-hidden="true" className="p-disclosure" />
-                  </summary>
-                  <ul className="mt-2 space-y-3">
-                    {report.interview.requirements.map(
-                      ({ source, status, candidates }, index) => (
-                        <li key={index}>
-                          <p className="wrap-anywhere">
-                            <span className="font-medium">
-                              {t(`statuses.${status}`)}
-                            </span>{' '}
-                            · {source.excerpt}
-                          </p>
-                          <p className="text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
-                            {sourceLocation(source)}
-                          </p>
-                          {candidates.length ? (
-                            candidates.map((candidate) => (
-                              <p key={candidate.row} className="wrap-anywhere">
-                                {t('catalogRow', {
-                                  file: report.catalogFile,
-                                  row: candidate.row,
-                                })}{' '}
-                                · {candidate.description}
-                              </p>
-                            ))
-                          ) : (
-                            <p>
-                              {t('noEvidence', { file: report.catalogFile })}
-                            </p>
-                          )}
-                        </li>
-                      )
-                    )}
-                  </ul>
-                </details>
+              {report.workPlan?.status === 'ready' && (
+                <WorkPlanDetails
+                  section={report.workPlan.interview}
+                  kind="interview"
+                />
               )}
             </section>
+          ) : (
+            <section aria-labelledby="interview-review" className="mt-12">
+              <h3 id="interview-review" className="text-xl font-semibold">
+                {t('interviewTitle')}
+              </h3>
+              <p className="text-muted-foreground mt-2 text-sm">
+                {t('interviewAbsent')}
+              </p>
+            </section>
           )}
-          <div className="mt-12 grid gap-12 lg:grid-cols-2">
-            <div className="estimate-card border p-4">
-              <h3 className="font-semibold">{t('recommendationTitle')}</h3>
-              <p className="mt-2 text-sm">
-                {t(`recommendations.${report.recommendation}`)}
+        </section>
+      )}
+    </>
+  );
+}
+
+function WorkPlanDetails({
+  section,
+  kind,
+}: {
+  section: WorkPlanSection;
+  kind: 'tender' | 'interview';
+}) {
+  const t = useTranslations('pages.index.upload');
+  const hasHours = section.items.some(({ hours }) => hours !== null);
+  const note =
+    kind === 'tender' ? 'workPlanTenderNote' : 'workPlanInterviewNote';
+  return (
+    <div className="estimate-card mt-4 border p-4">
+      <h4 className="font-semibold">{t('workPlanTitle')}</h4>
+      <p className="text-muted-foreground mt-1 text-sm">{t(note)}</p>
+      <p className="mt-2 text-sm font-medium">
+        {hasHours
+          ? t('estimatedHours', section.total)
+          : section.unestimated
+            ? t('noEstimate')
+            : t('workPlanEmpty')}
+      </p>
+      {section.unestimated > 0 && (
+        <p className="mt-1 text-sm">
+          {t('unestimated', { count: section.unestimated })}
+        </p>
+      )}
+      <ol className="mt-2 divide-y">
+        {section.items.map(
+          ({ title, acceptance, basis, hours, requirementNumbers }) => (
+            <li key={title} className="space-y-1 py-3 text-sm wrap-anywhere">
+              <h5 className="font-medium">{title}</h5>
+              <p className="text-muted-foreground text-xs">
+                {t('workPlanSource', {
+                  items: requirementNumbers
+                    .map((number) => '#' + number)
+                    .join(', '),
+                })}
               </p>
-            </div>
-            <div className="estimate-card border p-4">
-              <h3 className="font-semibold">{t('effortTitle')}</h3>
-              <p className="mt-2 text-sm">
-                {report.effort.items.length
-                  ? t('estimatedHours', report.effort.total)
-                  : t('noEstimate')}
+              <p>
+                {t('workPlanAcceptance')} · {acceptance}
               </p>
-              {report.effort.items.length > 0 && (
-                <dl className="mt-2 grid grid-cols-3 gap-2 text-xs">
+              <p>
+                {t('workPlanBasis')} · {basis}
+              </p>
+              {hours ? (
+                <dl className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3">
                   {effortRoles.map((role) => (
                     <div key={role}>
-                      <dt>{t(`roles.${role}`)}</dt>
-                      <dd className="font-semibold">
-                        {t('hourRange', report.effort.roles[role])}
+                      <dt>{t('roles.' + role)}</dt>
+                      <dd className="font-medium">
+                        {t('hourRange', hours[role])}
                       </dd>
                     </div>
                   ))}
                 </dl>
+              ) : (
+                <p>{t('noEstimate')}</p>
               )}
-              {report.effort.unestimated > 0 && (
-                <p className="mt-2 text-xs">
-                  {t('unestimated', { count: report.effort.unestimated })}
-                </p>
-              )}
-              {report.effort.items.length > 0 && (
-                <details className="p-disclosure-group mt-2 text-xs">
-                  <summary className="cursor-pointer">
-                    {t('effortEvidence')}
-                    <span aria-hidden="true" className="p-disclosure" />
-                  </summary>
-                  <ul className="mt-2 space-y-2">
-                    {report.effort.items.map(
-                      ({ feature, basis, requirementNumbers }) => (
-                        <li key={feature.row} className="wrap-anywhere">
-                          {t('effortReference', {
-                            feature: feature.name,
-                            row: feature.row,
-                            requirements: requirementNumbers
-                              .map((number) => `#${number}`)
-                              .join(', '),
-                            basis,
-                          })}
-                        </li>
-                      )
-                    )}
-                  </ul>
-                </details>
-              )}
-            </div>
-          </div>
-          <div
-            className="p-segmented estimate-segments mt-12"
-            role="radiogroup"
-            aria-label={t('filter')}
-          >
-            {([undefined, ...comparisonStatuses] as const).map((status) => (
-              <label key={status ?? 'all'} className="p-segment">
-                <input
-                  type="radio"
-                  name="review-filter"
-                  checked={filter === status}
-                  onChange={() => setFilter(status)}
-                />
-                <span>
-                  {status
-                    ? `${t(`statuses.${status}`)} · ${report.requirements.filter((item) => item.status === status).length}`
-                    : t('all', { count: report.requirements.length })}
-                </span>
-              </label>
-            ))}
-          </div>
-          <ol className="mt-3 divide-y divide-slate-200 dark:divide-slate-700">
-            {report.requirements.map(
-              ({ source, status, reason, candidates, mandatory }, index) =>
-                (!filter || status === filter) && (
-                  <li key={index} className="space-y-3 py-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs tabular-nums">#{index + 1}</span>
-                      {mandatory && (
-                        <span className="text-xs font-semibold">
-                          {t('mandatory')}
-                        </span>
-                      )}
-                      <span
-                        className={`estimate-control px-2 py-1 text-xs font-semibold ${statusColors[status]}`}
-                      >
-                        {t(`statuses.${status}`)}
-                      </span>
-                      <span className="text-sm text-slate-600 dark:text-slate-300">
-                        {t(`reasons.${reason}`)}
-                      </span>
-                    </div>
-                    <div className="grid gap-4 text-sm md:grid-cols-2">
-                      <div className="min-w-0">
-                        <p className="font-semibold">
-                          {t('tenderEvidence')}
-                          {source.ocr && (
-                            <span className="estimate-control ml-2 border px-1.5 py-0.5 text-xs font-medium">
-                              {t('ocrSource')}
-                            </span>
-                          )}
-                        </p>
-                        <p className="mt-1 wrap-anywhere whitespace-pre-line">
-                          {source.excerpt}
-                        </p>
-                        <p className="mt-1 text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
-                          {sourceLocation(source)}
-                        </p>
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-semibold">{t('catalogEvidence')}</p>
-                        {candidates.length ? (
-                          <ul className="mt-1 space-y-2">
-                            {candidates.map((candidate) => (
-                              <li key={candidate.row}>
-                                <p className="font-medium wrap-anywhere">
-                                  {candidate.id && `${candidate.id} · `}
-                                  {candidate.name}
-                                </p>
-                                <p className="wrap-anywhere whitespace-pre-line">
-                                  {candidate.description}
-                                </p>
-                                <p className="mt-1 text-xs wrap-anywhere text-slate-600 dark:text-slate-300">
-                                  {t('catalogRow', {
-                                    file: report.catalogFile,
-                                    row: candidate.row,
-                                  })}
-                                </p>
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="mt-1 wrap-anywhere text-slate-600 dark:text-slate-300">
-                            {t('noEvidence', { file: report.catalogFile })}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-                  </li>
-                )
-            )}
-          </ol>
-          {filter &&
-            !report.requirements.some((item) => item.status === filter) && (
-              <p className="pt-3 text-sm text-slate-600 dark:text-slate-300">
-                {t('emptyFilter')}
-              </p>
-            )}
-        </section>
-      )}
-    </>
+            </li>
+          )
+        )}
+      </ol>
+    </div>
   );
 }

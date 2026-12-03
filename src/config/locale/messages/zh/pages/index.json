@@ -5,6 +5,22 @@
     "action": "比对我的标书"
   },
   "upload": {
+    "workPlanStatus": {
+      "unconfigured": "百炼尚未配置，原始比对与历史工时仍可查看。",
+      "unavailable": "模型拆解未完成，可重新提交重试。",
+      "limit": "差异过多或原文过长，请拆分材料后重试。"
+    },
+    "workPlanEmpty": "暂无可拆解的差异。",
+    "workPlanSource": "对应条目 {items}",
+    "workPlanBasis": "估算依据与假设",
+    "workPlanAcceptance": "验收条件",
+    "workPlanInterviewNote": "访谈事项待确认，工时单列。",
+    "workPlanTenderNote": "模型估算为增量人时，与历史参考工时分开列示。",
+    "workPlanTitle": "细分功能与工时",
+    "workPlanPrivacy": "勾选后会将相关差异原文与估算依据发送给阿里云百炼。请先确认材料可以外发。",
+    "workPlanConsent": "使用百炼拆解差异并估算工时",
+    "interviewAbsent": "未上传客户访谈，暂无对照结果。",
+    "tenderDifferences": "标书与标准功能差异",
     "title": "比对招标需求",
     "subtitle": "上传标书与标准功能表，可附上客户访谈纪要，也可以试用银行授信反欺诈样例。",
     "choose": "选择文件",
@@ -107,7 +123,7 @@
     "ocrSource": "OCR 识别",
     "sampleInterview": "银行授信反欺诈访谈纪要.txt",
     "removeInterview": "移除访谈文件",
-    "interviewTitle": "访谈材料与风险提醒",
+    "interviewTitle": "客户访谈与标书差异",
     "interviewNote": "请核实可能的冲突与交付风险。访谈内容单独比对，标书范围和估算以原报告为准。",
     "noInterviewAlerts": "访谈原文中暂无可识别的冲突或风险提示。",
     "interviewMatches": "展开访谈需求比对（{count} 条）",

@@ -14,6 +14,7 @@ import {
   readInterview,
   readTender,
 } from '@/shared/lib/bid-upload-server';
+import { buildWorkPlan } from '@/shared/lib/bid-work-plan-server';
 
 export const runtime = 'nodejs';
 
@@ -33,6 +34,11 @@ export async function POST(request: Request) {
         catalog,
         report.requirements
       );
+    report.workPlan = await buildWorkPlan(report, {
+      enabled: form.get('ai') === 'true',
+      locale: form.get('locale') === 'en' ? 'en' : 'zh',
+      signal: request.signal,
+    });
     return Response.json(report, { headers: { 'Cache-Control': 'no-store' } });
   } catch (error) {
     return bidUploadErrorResponse(error);

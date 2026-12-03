@@ -5,6 +5,22 @@
     "action": "Compare my tender"
   },
   "upload": {
+    "workPlanStatus": {
+      "unconfigured": "Model Studio is not configured. Comparisons and historical estimates are available.",
+      "unavailable": "The model could not complete the breakdown. Submit again to retry.",
+      "limit": "The differences exceed the input limit. Split the material and try again."
+    },
+    "workPlanEmpty": "No differences to break down.",
+    "workPlanSource": "Related items {items}",
+    "workPlanBasis": "Estimate basis and assumptions",
+    "workPlanAcceptance": "Acceptance criteria",
+    "workPlanInterviewNote": "Interview items are provisional and have a separate subtotal.",
+    "workPlanTenderNote": "Model estimates are incremental person-hours. Historical references are shown separately.",
+    "workPlanTitle": "Implementation tasks and effort",
+    "workPlanPrivacy": "This sends relevant excerpts and estimate references to Alibaba Cloud Model Studio. Confirm the material can be shared first.",
+    "workPlanConsent": "Use Model Studio to break down gaps and estimate effort",
+    "interviewAbsent": "No interview notes were uploaded.",
+    "tenderDifferences": "Tender vs. standard features",
     "title": "Compare tender requirements",
     "subtitle": "Upload a tender and feature catalog, add interview notes if available, or try the credit application fraud prevention sample.",
     "choose": "Choose file",
@@ -107,7 +123,7 @@
     "ocrSource": "OCR",
     "sampleInterview": "Credit application fraud prevention interview.txt",
     "removeInterview": "Remove interview file",
-    "interviewTitle": "Interview evidence and risks",
+    "interviewTitle": "Client interview vs. tender",
     "interviewNote": "Verify potential discrepancies and delivery risks. Interview notes are reviewed separately from the tender scope and estimate.",
     "noInterviewAlerts": "No explicit discrepancies or risk signals were found in the notes.",
     "interviewMatches": "Show interview feature comparison ({count})",

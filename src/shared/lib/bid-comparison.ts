@@ -73,8 +73,26 @@ export type ComparisonItem = {
   mandatory?: boolean;
 };
 
+export type WorkPlanSection = {
+  items: Array<{
+    title: string;
+    acceptance: string;
+    basis: string;
+    hours: RoleHours | null;
+    requirementNumbers: number[];
+  }>;
+  roles: RoleHours;
+  total: HourRange;
+  unestimated: number;
+};
+
+export type WorkPlan =
+  | { status: 'disabled' | 'unconfigured' | 'limit' | 'unavailable' }
+  | { status: 'ready'; tender: WorkPlanSection; interview: WorkPlanSection };
+
 export type ComparisonReport = {
   catalogFile: string;
+  workPlan?: WorkPlan;
   requirements: ComparisonItem[];
   ocrPages?: number[];
   ocrUnreadablePages?: number[];
