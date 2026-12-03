@@ -1,4 +1,9 @@
 {
+  "appearance": {
+    "label": "外观",
+    "light": "浅色模式",
+    "dark": "深色模式"
+  },
   "metadata": {
     "title": "EstimateCase｜软件招投标需求分析",
     "description": "帮助软件投标团队比对招标与标准功能，定位交付差距，按双方原文评审投标范围。",

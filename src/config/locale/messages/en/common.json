@@ -1,4 +1,9 @@
 {
+  "appearance": {
+    "label": "Appearance",
+    "light": "Light mode",
+    "dark": "Dark mode"
+  },
   "metadata": {
     "title": "EstimateCase | Software tender analysis",
     "description": "Compare tender requirements against your standard software, identify delivery gaps, and review bid scope against both source documents.",

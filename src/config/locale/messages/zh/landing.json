@@ -31,6 +31,7 @@
         }
       ]
     },
+    "show_theme": true,
     "show_sign": true,
     "show_locale": true,
     "user_nav": {

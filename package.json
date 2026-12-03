@@ -1,7 +1,7 @@
 {
   "name": "estimatecase",
   "description": "Software tender analysis, feature comparison, and implementation cost estimates.",
-  "version": "0.15.0",
+  "version": "0.16.0",
   "private": true,
   "packageManager": "pnpm@10.24.0",
   "author": "ShipAny.ai",

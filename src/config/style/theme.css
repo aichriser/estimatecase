@@ -1,15 +1,15 @@
 :root {
-  --background: #fafafa;
+  --background: #f8f8f8;
   --foreground: #222222;
-  --card: #fff;
+  --card: #ffffff;
   --card-foreground: #222222;
-  --popover: #fff;
+  --popover: #ffffff;
   --popover-foreground: #222222;
   --primary: #292929;
   --primary-foreground: #fff;
   --secondary: #eeeeee;
   --secondary-foreground: #303030;
-  --muted: #f3f3f3;
+  --muted: #fbfbfb;
   --muted-foreground: #5e5e5e;
   --accent: #ededed;
   --accent-foreground: #303030;
@@ -18,7 +18,7 @@
   --border: #dedede;
   --input: #c9c9c9;
   --ring: #292929;
-  --sidebar: #f2f2f2;
+  --sidebar: var(--muted);
   --sidebar-foreground: #222222;
   --sidebar-primary: #292929;
   --sidebar-primary-foreground: #fff;
@@ -51,17 +51,17 @@
 }
 
 .dark {
-  --background: #151515;
+  --background: #000000;
   --foreground: #f3f3f3;
-  --card: #212121;
+  --card: #0d0d0d;
   --card-foreground: #f3f3f3;
-  --popover: #212121;
+  --popover: #1a1a1a;
   --popover-foreground: #f3f3f3;
   --primary: #e5e5e5;
   --primary-foreground: #171717;
   --secondary: #333333;
   --secondary-foreground: #eeeeee;
-  --muted: #292929;
+  --muted: #060606;
   --muted-foreground: #bdbdbd;
   --accent: #343434;
   --accent-foreground: #eaeaea;
@@ -70,7 +70,7 @@
   --border: #444444;
   --input: #626262;
   --ring: #e5e5e5;
-  --sidebar: #1b1b1b;
+  --sidebar: var(--muted);
   --sidebar-foreground: #f3f3f3;
   --sidebar-primary: #e5e5e5;
   --sidebar-primary-foreground: #171717;
