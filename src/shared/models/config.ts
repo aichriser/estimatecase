@@ -1,5 +1,6 @@
 import { revalidateTag, unstable_cache } from 'next/cache';
 
+import { requiresEmailVerification } from '@/core/auth/email-verification';
 import { db } from '@/core/db';
 import { envConfigs } from '@/config';
 import { config } from '@/config/db/schema';
@@ -118,6 +119,10 @@ export async function getPublicConfigs(): Promise<Configs> {
       publicConfigs[key] = String(allConfigs[key]);
     }
   }
+
+  publicConfigs.email_verification_enabled = String(
+    requiresEmailVerification(allConfigs)
+  );
 
   const configs = {
     ...publicConfigs,

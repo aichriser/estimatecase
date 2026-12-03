@@ -45,6 +45,24 @@
   font-weight: 400;
 }
 
+.sign-form {
+  --p-field-text: var(--foreground);
+  color-scheme: light;
+}
+
+.dark .sign-form {
+  --p-field-text: #fff;
+  color-scheme: dark;
+}
+
+.sign-form .p-field {
+  color: var(--p-field-text);
+}
+
+.sign-form .p-field:is(:autofill, :-webkit-autofill) {
+  -webkit-text-fill-color: var(--p-field-text);
+}
+
 [data-design-system='puppertino'] :is(.p-card, [data-slot='card']) {
   box-shadow: none;
 }

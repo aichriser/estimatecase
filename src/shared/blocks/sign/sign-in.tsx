@@ -93,28 +93,21 @@ export function SignIn({
             // Do NOT reset loading here; navigation may not have completed yet.
           },
           onSuccess: (ctx) => {
-            // Keep loading=true until navigation completes.
+            // Better Auth follows its validated callback URL.
           },
-          onError: (e: any) => {
-            const status = e?.error?.status;
-            if (status === 403) {
+          onError: async (e: any) => {
+            if (e?.error?.code === 'EMAIL_NOT_VERIFIED') {
               const normalizedCallbackUrl = stripLocalePrefix(callbackUrl);
-              const verifyPath = `/verify-email?sent=1&email=${encodeURIComponent(
-                email
-              )}&callbackUrl=${encodeURIComponent(normalizedCallbackUrl)}`;
-
-              // IMPORTANT:
-              // better-auth does not URL-encode callbackURL when generating the verification URL.
-              // So callbackURL must not contain its own '&' query params (or they'll get split).
-              // We send users to home/callbackUrl after verification, and keep the verify page only
-              // as the waiting UI.
-              void authClient.sendVerificationEmail({
+              const query = new URLSearchParams({
                 email,
-                callbackURL: `${base}${normalizedCallbackUrl || '/'}`,
+                callbackUrl: normalizedCallbackUrl,
               });
-
-              // i18n router will prefix locale automatically; do NOT include locale here.
-              router.push(verifyPath);
+              const result = await authClient.sendVerificationEmail({
+                email,
+                callbackURL: `${base}/`,
+              });
+              if (!result.error) query.set('sent', '1');
+              router.push(`/verify-email?${query}`);
               return;
             }
 
@@ -143,7 +136,7 @@ export function SignIn({
         <div className="grid gap-4">
           {isEmailAuthEnabled && (
             <form
-              className="grid gap-4"
+              className="sign-form grid gap-4"
               onSubmit={(e) => {
                 e.preventDefault();
                 void handleSignIn();

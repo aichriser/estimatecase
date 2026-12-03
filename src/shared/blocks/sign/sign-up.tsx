@@ -6,7 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
-import { authClient, signUp } from '@/core/auth/client';
+import { signUp } from '@/core/auth/client';
 import { Link } from '@/core/i18n/navigation';
 import { defaultLocale } from '@/config/locale';
 import { Button } from '@/shared/components/ui/button';
@@ -44,7 +44,8 @@ export function SignUp({
   const isEmailAuthEnabled =
     configs.email_auth_enabled !== 'false' ||
     (!isGoogleAuthEnabled && !isGithubAuthEnabled); // no social providers enabled, auto enable email auth
-  const emailVerificationEnabled = configs.email_verification_enabled === 'true';
+  const emailVerificationEnabled =
+    configs.email_verification_enabled === 'true';
 
   if (callbackUrl) {
     if (
@@ -107,6 +108,7 @@ export function SignUp({
           email,
           password,
           name,
+          callbackURL: `${base}/`,
         },
         {
           onRequest: (ctx) => {
@@ -119,21 +121,11 @@ export function SignUp({
             // report affiliate
             reportAffiliate({ userEmail: email });
 
-            const emailVerificationEnabled =
-              configs.email_verification_enabled === 'true';
-
             if (emailVerificationEnabled) {
               const normalizedCallbackUrl = stripLocalePrefix(callbackUrl);
-              const verifyPath = `/verify-email?sent=1&email=${encodeURIComponent(
+              const verifyPath = `/verify-email?email=${encodeURIComponent(
                 email
               )}&callbackUrl=${encodeURIComponent(normalizedCallbackUrl)}`;
-
-            // IMPORTANT: callbackURL must not contain its own '&' query params.
-            // We redirect to home/callbackUrl after verification; verify page is just the waiting UI.
-              void authClient.sendVerificationEmail({
-                email,
-              callbackURL: `${base}${normalizedCallbackUrl || '/'}`,
-              });
 
               // next/navigation router expects fully qualified path (including locale when non-default)
               router.push(`${base}${verifyPath}`);
@@ -168,7 +160,7 @@ export function SignUp({
         <div className="grid gap-4">
           {isEmailAuthEnabled && (
             <form
-              className="grid gap-4"
+              className="sign-form grid gap-4"
               onSubmit={(e) => {
                 e.preventDefault();
                 void handleSignUp();
@@ -201,7 +193,7 @@ export function SignUp({
                   value={email}
                 />
                 {emailVerificationEnabled && (
-                  <p className="text-amber-600 text-xs">
+                  <p className="text-xs text-amber-600">
                     {t('email_verification_hint')}
                   </p>
                 )}

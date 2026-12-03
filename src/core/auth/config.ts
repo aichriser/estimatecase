@@ -1,4 +1,5 @@
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { APIError } from 'better-auth/api';
 import { oneTap } from 'better-auth/plugins';
 import { getLocale } from 'next-intl/server';
 
@@ -16,6 +17,8 @@ import { getClientIp } from '@/shared/lib/ip';
 import { grantCreditsForNewUser } from '@/shared/models/credit';
 import { getEmailService } from '@/shared/services/email';
 import { grantRoleForNewUser } from '@/shared/services/rbac';
+
+import { requiresEmailVerification } from './email-verification';
 
 // Best-effort dedupe to prevent sending verification emails too frequently.
 // This is especially helpful in dev/hot reload, transient network conditions,
@@ -72,8 +75,7 @@ const authOptions = {
 
 // get auth options with configs
 export async function getAuthOptions(configs: Record<string, string>) {
-  const emailVerificationEnabled =
-    configs.email_verification_enabled === 'true' && !!configs.resend_api_key;
+  const emailVerificationEnabled = requiresEmailVerification(configs);
 
   return {
     ...authOptions,
@@ -156,8 +158,8 @@ export async function getAuthOptions(configs: Record<string, string>) {
     ...(emailVerificationEnabled
       ? {
           emailVerification: {
-            // We explicitly send verification emails from the UI with a callbackURL
-            // (redirecting to /verify-email). Disabling automatic sends avoids duplicates.
+            // Better Auth sends on registration when email verification is required.
+            // The client can resend explicitly from the verification screen.
             sendOnSignUp: false,
             sendOnSignIn: false,
             // After user clicks the verification link, create session automatically.
@@ -166,10 +168,10 @@ export async function getAuthOptions(configs: Record<string, string>) {
             expiresIn: 60 * 60 * 24,
             sendVerificationEmail: async (
               { user, url }: { user: any; url: string; token: string },
-              _request: Request
+              request?: Request
             ) => {
+              const key = String(user?.email || '').toLowerCase();
               try {
-                const key = String(user?.email || '').toLowerCase();
                 const now = Date.now();
                 const last = recentVerificationEmailSentAt.get(key) || 0;
                 if (key && now - last < VERIFICATION_EMAIL_MIN_INTERVAL_MS) {
@@ -183,8 +185,7 @@ export async function getAuthOptions(configs: Record<string, string>) {
                 const logoUrl = envConfigs.app_logo?.startsWith('http')
                   ? envConfigs.app_logo
                   : `${envConfigs.app_url}${envConfigs.app_logo?.startsWith('/') ? '' : '/'}${envConfigs.app_logo || ''}`;
-                // Avoid blocking auth response on email sending.
-                await emailService.sendEmail({
+                const result = await emailService.sendEmail({
                   to: user.email,
                   subject: `Verify your email - ${envConfigs.app_name}`,
                   react: VerifyEmail({
@@ -193,8 +194,22 @@ export async function getAuthOptions(configs: Record<string, string>) {
                     url,
                   }),
                 });
+                if (!result.success)
+                  throw new Error('Verification delivery failed');
               } catch (e) {
+                recentVerificationEmailSentAt.delete(key);
                 console.log('send verification email failed:', e);
+                if (
+                  request &&
+                  new URL(request.url).pathname.endsWith(
+                    '/send-verification-email'
+                  )
+                ) {
+                  throw new APIError('SERVICE_UNAVAILABLE', {
+                    message:
+                      'Verification email could not be sent. Please try again.',
+                  });
+                }
               }
             },
           },

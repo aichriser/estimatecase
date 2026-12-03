@@ -1,15 +1,16 @@
 import { getTranslations } from 'next-intl/server';
 
+import { redirect } from '@/core/i18n/navigation';
 import { envConfigs } from '@/config';
 import { defaultLocale } from '@/config/locale';
-import { redirect } from '@/core/i18n/navigation';
 import { SignIn } from '@/shared/blocks/sign/sign-in';
-import { getConfigs } from '@/shared/models/config';
+import { getPublicConfigs } from '@/shared/models/config';
 import { getSignUser } from '@/shared/models/user';
 
 function safeInternalPath(raw?: string) {
   if (!raw) return '/';
-  if (!raw.startsWith('/')) return '/';
+  if (!raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\'))
+    return '/';
   return raw;
 }
 
@@ -17,7 +18,8 @@ function stripLocalePrefix(path: string, locale: string) {
   if (!path?.startsWith('/')) return '/';
   if (locale === defaultLocale) return path;
   if (path === `/${locale}`) return '/';
-  if (path.startsWith(`/${locale}/`)) return path.slice(locale.length + 1) || '/';
+  if (path.startsWith(`/${locale}/`))
+    return path.slice(locale.length + 1) || '/';
   return path;
 }
 
@@ -62,12 +64,12 @@ export default async function SignInPage({
     redirect({ href: target || '/', locale });
   }
 
-  const configs = await getConfigs();
+  const configs = await getPublicConfigs();
 
   return (
     <SignIn
       configs={configs}
-      callbackUrl={callbackUrl || '/'}
+      callbackUrl={safeInternalPath(callbackUrl)}
       defaultEmail={email || ''}
     />
   );
