@@ -124,7 +124,7 @@ export default async function RootLayout({
         className="overflow-x-hidden"
       >
         <NextTopLoader
-          color="#0f766e"
+          color="var(--primary)"
           initialPosition={0.08}
           crawlSpeed={200}
           height={3}

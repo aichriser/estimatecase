@@ -28,7 +28,8 @@ import {
 } from '@/shared/lib/bid-comparison';
 
 const statusColors: Record<ComparisonItem['status'], string> = {
-  match: 'bg-teal-100 text-teal-950 dark:bg-teal-950 dark:text-teal-200',
+  match:
+    'bg-neutral-200 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100',
   gap: 'bg-amber-100 text-amber-950 dark:bg-amber-950 dark:text-amber-200',
   missing: 'bg-red-100 text-red-950 dark:bg-red-950 dark:text-red-200',
   review: 'bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-200',
@@ -194,7 +195,7 @@ export function BidUpload() {
                     <span className="flex items-center gap-2 text-sm font-semibold">
                       <Icon
                         aria-hidden="true"
-                        className="size-4 shrink-0 text-teal-700 dark:text-teal-300"
+                        className="text-muted-foreground size-4 shrink-0"
                       />
                       {t(`fields.${slot}.label`)}
                     </span>
@@ -223,7 +224,7 @@ export function BidUpload() {
                   </p>
                   {slot === 'catalog' && (
                     <a
-                      className="mt-2 inline-flex min-h-8 items-center text-xs font-semibold text-teal-800 underline dark:text-teal-300"
+                      className="text-foreground mt-2 inline-flex min-h-8 items-center text-xs font-semibold underline"
                       href={`data:text/csv;charset=utf-8,${encodeURIComponent('\uFEFF' + getCatalogTemplate(locale) + '\r\n')}`}
                       download={t('templateFile')}
                     >

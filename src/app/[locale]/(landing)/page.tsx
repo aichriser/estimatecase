@@ -73,7 +73,7 @@ export default async function LandingPage({
                       <span
                         key={line}
                         className={
-                          index === 0 ? 'block' : 'block text-[#b5d9a9]'
+                          index === 0 ? 'block' : 'text-muted-foreground block'
                         }
                       >
                         {line}
@@ -81,7 +81,7 @@ export default async function LandingPage({
                     ))
                   : title}
               </h1>
-              <p className="mt-6 max-w-[62ch] text-base leading-relaxed text-[#cbd1d0] sm:text-lg">
+              <p className="text-muted-foreground mt-6 max-w-[62ch] text-base leading-relaxed sm:text-lg">
                 {t('hero.description')}
               </p>
               <a
@@ -109,7 +109,7 @@ export default async function LandingPage({
                 aria-labelledby="sample-proof-title"
                 className="p-card estimate-panel estimate-proof w-full max-w-4xl min-w-0 scroll-mt-24 overflow-hidden"
               >
-                <div className="flex items-center gap-3 border-b border-[#dfe1e2] px-5 py-4 sm:px-7 sm:py-5">
+                <div className="border-border flex items-center gap-3 border-b px-5 py-4 sm:px-7 sm:py-5">
                   <EvidenceMark />
                   <h2
                     id="sample-proof-title"
@@ -118,13 +118,13 @@ export default async function LandingPage({
                     {t('proof.title')}
                   </h2>
                 </div>
-                <dl className="grid grid-cols-2 gap-px bg-[#dfe1e2] pb-px sm:grid-cols-4">
+                <dl className="bg-border grid grid-cols-2 gap-px pb-px sm:grid-cols-4">
                   {comparisonStatuses.map((status) => (
                     <div
                       key={status}
                       className="estimate-stat flex flex-col-reverse gap-1.5 px-4 py-3 sm:px-5"
                     >
-                      <dt className="flex items-center gap-1.5 text-xs leading-snug text-[#42484b]">
+                      <dt className="text-muted-foreground flex items-center gap-1.5 text-xs leading-snug">
                         <span
                           aria-hidden="true"
                           className={`estimate-control size-1.5 shrink-0 ${statusDots[status]}`}
@@ -164,15 +164,15 @@ export default async function LandingPage({
                         key={side}
                         className="grid grid-cols-[minmax(0,7.5rem)_1fr_auto] items-center gap-3 text-xs sm:gap-4"
                       >
-                        <span className="text-[#42484b]">
+                        <span className="text-muted-foreground">
                           {t(`proof.${side}`)}
                         </span>
                         <span
                           aria-hidden="true"
-                          className="estimate-control h-2 overflow-hidden bg-[#e6e9df]"
+                          className="estimate-control bg-muted h-2 overflow-hidden"
                         >
                           <span
-                            className={`motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 estimate-control block h-full origin-left duration-700 ${side === 'required' ? 'bg-[#35634b]' : 'bg-[#a56a28]'}`}
+                            className={`motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 estimate-control block h-full origin-left duration-700 ${side === 'required' ? 'bg-primary' : 'bg-[#a56a28]'}`}
                             style={{
                               width: `${(sampleRetention[side] / sampleRetention.required) * 100}%`,
                             }}
@@ -184,15 +184,15 @@ export default async function LandingPage({
                       </div>
                     ))}
                   </figure>
-                  <div className="mt-5 grid gap-4 border-t border-[#dfe1e2] pt-4 text-sm sm:grid-cols-2">
+                  <div className="border-border mt-5 grid gap-4 border-t pt-4 text-sm sm:grid-cols-2">
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#42484b]">
+                      <p className="text-muted-foreground text-xs font-semibold">
                         {t('upload.tenderEvidence')}
                       </p>
                       <p className="mt-1 leading-relaxed">
                         {gap.source.excerpt}
                       </p>
-                      <p className="mt-1 text-xs wrap-anywhere text-[#4d5457]">
+                      <p className="text-muted-foreground mt-1 text-xs wrap-anywhere">
                         {t('upload.line', {
                           file: gap.source.file,
                           line: gap.source.line,
@@ -200,13 +200,13 @@ export default async function LandingPage({
                       </p>
                     </div>
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#42484b]">
+                      <p className="text-muted-foreground text-xs font-semibold">
                         {t('upload.catalogEvidence')}
                       </p>
                       <p className="mt-1 leading-relaxed">
                         {gapFeature.description}
                       </p>
-                      <p className="mt-1 text-xs wrap-anywhere text-[#4d5457]">
+                      <p className="text-muted-foreground mt-1 text-xs wrap-anywhere">
                         {t('upload.catalogRow', {
                           file: sampleReport.catalogFile,
                           row: gapFeature.row,
@@ -223,7 +223,7 @@ export default async function LandingPage({
         <section
           id="analyze"
           aria-labelledby="analyze-title"
-          className="estimate-inset scroll-mt-20 border-b border-[#dedfd3] py-16 lg:py-24"
+          className="estimate-inset border-border scroll-mt-20 border-b py-16 lg:py-24"
         >
           <div className="estimate-major-gap container grid items-center lg:grid-cols-[0.9fr_1.1fr]">
             <div>
@@ -267,7 +267,7 @@ export default async function LandingPage({
               {t('workflow.description')}
             </p>
           </div>
-          <ol className="divide-y divide-[#dedfd3] border-y border-[#dedfd3] dark:divide-[#32453a] dark:border-[#32453a]">
+          <ol className="border-border divide-y divide-[#dedfd3] border-y dark:divide-[#32453a]">
             {steps.map(({ id, Icon }) => (
               <li key={id} className="flex gap-4 py-6">
                 <Icon

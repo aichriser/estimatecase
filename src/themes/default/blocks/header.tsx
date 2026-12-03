@@ -253,13 +253,7 @@ export function Header({ header }: { header: HeaderType }) {
       <header
         data-state={isMobileMenuOpen ? 'active' : 'inactive'}
         {...(isScrolled && { 'data-scrolled': true })}
-        className={cn(
-          'has-data-[state=open]:bg-background/50 fixed inset-x-0 top-0 z-50 has-data-[state=open]:h-screen',
-          pathname === '/' &&
-            !isScrolled &&
-            !isMobileMenuOpen &&
-            'text-[#f3f7ee]'
-        )}
+        className="has-data-[state=open]:bg-background/50 fixed inset-x-0 top-0 z-50 has-data-[state=open]:h-screen"
       >
         <div
           className={cn(

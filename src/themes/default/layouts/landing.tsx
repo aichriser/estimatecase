@@ -19,7 +19,7 @@ export default async function LandingLayout({
   const Footer = await getThemeBlock('footer');
 
   return (
-    <div className="estimate-landing min-h-screen w-full font-[system-ui,sans-serif] [--primary:#115e59] [--ring:#0f766e] dark:[--primary:#99f6e4] dark:[--ring:#5eead4]">
+    <div className="estimate-landing min-h-screen w-full font-sans">
       <Header header={header} />
       {children}
       <Footer footer={footer} />
